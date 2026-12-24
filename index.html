@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7be3ee">
 <title>Insel der Länder</title>
 <meta name="claude:search" content="Ein Hochformat-Spiel für einen Livestream: Fünf Länder erobern eine Insel aus Sechseck-Feldern, jedes Geschenk bringt einem Land Felder. Geschenke zählen auch für wartende Länder; nach jeder Runde ersetzt das erste der Warteliste das letzte. Mit Liste der Geschenke, Testknöpfen, Rangliste, Top-Spendern, Runden-Uhr, Siegerbild, Warteliste und Einstellungen. Helles Comic-Meer mit wehenden Flaggen. Auch: Länder-Duell, Flaggen-Kampf, Country Battle.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Insel"><meta name="robots" content="noindex">
@@ -9,23 +10,26 @@
 :root{color-scheme:light;--ink:#06303f;--sun:#ffd23c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:linear-gradient(#7be3ee,#18bfd2 24%,#0596b4 60%,#04587a);color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center}
-#stage{position:relative;aspect-ratio:9/16;height:min(100dvh,177.78vw);overflow:hidden}
+/* Farbe hinter Uhrzeit und Rand, auch im Vollbild von Safari, das sonst weiß bleibt */
+html,html:fullscreen,html::backdrop{background:#7be3ee linear-gradient(#7be3ee 50%,#04587a 50%)}html:-webkit-full-screen{background:#7be3ee linear-gradient(#7be3ee 50%,#04587a 50%)}
+@media(display-mode:standalone){html{height:100vh}}
+body{background:linear-gradient(#7be3ee,#18bfd2 24%,#0596b4 60%,#04587a);color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+#stage{position:relative;overflow:hidden}
 @media(min-aspect-ratio:10/16){#c{-webkit-mask:linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000);mask:linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000)}}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#c{inset:auto 0;height:auto;aspect-ratio:9/16}
 button,select,input{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:12px;background:#fff;cursor:pointer;padding:4px 10px;box-shadow:0 4px 0 #033f55;touch-action:manipulation}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #033f55}
 button[aria-pressed=true]{background:var(--sun)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-#ctl{position:absolute;inset:auto 3% 1%;display:grid;gap:7px}
+#ctl{position:absolute;inset:auto 3% 6px;display:grid;gap:7px}
 #ctl p{margin:0;color:#ffd23c;text-align:center;font-size:14px;line-height:1.25}
 #gifts,.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .row{grid-template-columns:repeat(4,minmax(0,1fr))}
 #gifts button{display:grid;justify-items:center;padding:5px 0;font-size:clamp(11px,2.9vmin,13px);line-height:1.15;min-height:56px}
 #gifts canvas{position:static;width:30px;height:30px}
 .row button{font-size:13px;line-height:1.1;padding:4px}
-#sky{position:fixed;inset:0}.clean #ctl{display:none}#bar{position:absolute;inset:auto 3% 1%;display:none;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;color:#ffd23c;font-size:13px;line-height:1.2}.clean #bar{display:grid}.live #bar{display:none}.live #gifts,.live .t{display:none}.live .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sky{position:fixed;inset:0}.clean #ctl{display:none}#bar{position:absolute;inset:auto 3% 6px;display:none;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;color:#ffd23c;font-size:13px;line-height:1.2}.clean #bar{display:grid}.live #bar{display:none}.live #gifts,.live .t{display:none}.live .row{grid-template-columns:repeat(2,minmax(0,1fr))}
 dialog{border:0;border-radius:18px;padding:18px;width:min(94vw,480px);max-height:92dvh;overflow:auto;color:var(--ink);background:#fff}
 dialog::backdrop{background:#022f40cc}
 h2{font:400 28px/1.05 "Lilita One",Impact,sans-serif;margin:0 0 10px}
@@ -191,7 +195,7 @@ let tapFree=false;addEventListener('pointerup',()=>{tapFree=muted();unlock()},tr
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')ac.resume().catch(()=>{})});
 
 /* ---------- Spiel ---------- */
-let shots=[],bits=[],rings=[],pops=[],take=null,shake=0,T=0,live=false,sim=true;
+let everLive=false,shots=[],bits=[],rings=[],pops=[],take=null,shake=0,T=0,live=false,sim=true;
 let don=new Map,donN=new Map,brk=0;const PAUSE=20; /* Münzen pro Person in dieser und der nächsten Runde */
 let sum=null;const land=i=>phase==='end'&&sum?.land?sum.land[i]:S.t[i].c; /* Ergebnis der letzten Runde */
 function newRound(p){pts=p||Z();sup=S.t.map(()=>new Map);lead=-1;phase='run';left=S.mins*60;round++;shots=[];take=null;sum=null;wt=Z();don=donN;donN=new Map;
@@ -289,10 +293,9 @@ function draw(){
  /* Links: Rangliste dieser Runde, darunter die wartenden Länder */
  const Q=queue(),sh=shares();g.fillStyle='#06303f';g.beginPath();g.roundRect(22,186,374,300,30);g.fill();txt('Rangliste',209,234,44,'#ffd23c',340,0);
  S.t.map((t,i)=>i).sort((a,b)=>(ry[land(b)]??0)-(ry[land(a)]??0)).forEach(i=>{const c=land(i),k=ry[c]??i,y=248+k*46,n=Math.round(k)+1,L=i===lead;g.fillStyle=L?'#ffd23c':'#0d4a5f';g.beginPath();g.roundRect(30,y,358,42,12);g.fill();const f=L?'#06303f':'#fff';txt(n,50,y+33,32,f,30,0);g.drawImage(flag(c,480,320),70,y+5,48,32);txt(LAND[c][0],128,y+32,30,f,152,0,'left');txt(pct(sh[i]),380,y+32,30,f,98,0,'right')});
- g.fillStyle='#06303f';g.beginPath();g.roundRect(22,498,374,256,30);g.fill();txt('Nächste Runde',209,543,40,'#ffd23c',340,0);
- if(!Q.length)txt('Noch frei',209,612,42,'#fff',330,0);
+ g.fillStyle='#06303f';g.beginPath();g.roundRect(22,498,374,194,30);g.fill();txt('Nächste Runde'+(Q.length>3?` (${Q.length})`:''),209,543,40,'#ffd23c',340,0);
+ if(!Q.length){txt('Noch frei',209,606,42,'#fff',330,0);txt('Land in den Chat schreiben',209,656,29,'#7be3ee',340,0)}
  Q.slice(0,3).forEach((q,k)=>{const y=556+k*43;g.drawImage(flag(q.c,480,320),42,y+5,48,32);txt(LAND[q.c][0],100,y+32,30,k?'#fff':'#ffd23c',172,0,'left');txt(fmt(q.coins),378,y+32,32,k?'#fff':'#ffd23c',98,0,'right')});
- txt(Q.length>3?`und ${Q.length-3} weitere. Dein Land`:'Land in den Chat schreiben,',209,710,29,'#7be3ee',340,0);txt(Q.length>3?'in den Chat, dann Geschenk':'dann zählt jedes Geschenk',209,742,29,'#7be3ee',340,0);
  /* Top-Spender dieser Runde, in Münzen */
  const top=[...don].sort((a,b)=>b[1]-a[1]).slice(0,3);if(top.length&&phase==='run'){g.fillStyle='#06303f';g.beginPath();g.roundRect(412,532,646,62,31);g.fill();txt('Top-Spender',436,575,30,'#7be3ee',170,0,'left');top.forEach(([n,v],k)=>{const x=618+k*146;txt(`${k+1}. ${short(n)}`,x,559,25,k?'#fff':'#ffd23c',138,0,'left');txt(coinTxt(v),x,585,23,k?'#fff':'#ffd23c',138,0,'left')})}
  /* Zeile unter der Flagge: links der Satz, rechts die Uhr */
@@ -330,8 +333,8 @@ function draw(){
    row(1729.5,'#0a7d43','#fff',icon('Geschenk'),'Jedes andere Geschenk',580,'Land in den Chat schreiben')}
   if(ask.length)question(ask[Math.floor(T/5)%ask.length],clean?935:800);
   if(fests[0])cheers(fests[0]);
-  if(clean&&live&&muted())txt('Für Ton einmal antippen',540,1830,40,'#fff',900,10);
- if(!live&&everLive&&clean)txt('Nicht verbunden',540,1850,44,'#ffd23c',900,10);
+  if(clean&&live&&muted())txt('Für Ton antippen',250,158,38,'#fff',290,10);
+ if(!live&&everLive&&clean)txt('Nicht verbunden',250,158,38,'#ffd23c',290,10);
 }
 /* Große Frage, wenn ein großes Geschenk noch kein Land hat */
 function question(e,y){const k=calm?0:.5+.5*Math.sin(T*6);g.fillStyle='#e0123f';g.strokeStyle=k>.5?'#ffd23c':'#fff';g.lineWidth=12;g.beginPath();g.roundRect(40,y,1000,212,40);g.fill();g.stroke();g.drawImage(photo(e.img)||icon(e.gift),62,y+31,150,150);
@@ -348,20 +351,21 @@ function cheers(e){const o=calm?1:clamp(e.t*6,0,1),z=clamp((FT[e.k]-e.t)*4,0,1),
  else{txt('Danke, '+short(e.who)+'!',m,-22,64,'#06303f',w,0);g.drawImage(flag(e.c,480,320),-290,12,84,56);txt(P+' '+fuer(e.c),m+50,54,42,'#06303f',w-110,0)}
  g.restore()}
 const imgs={};const pic=i=>photo(S.t[i].img);function photo(u){if(!u)return;const m=imgs[u]??=Object.assign(new Image,{src:u});return m.complete&&m.naturalWidth?m:null}
-function size(){const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.min(1080,Math.round(r.width*d));cv.height=Math.round(cv.width*16/9);
+/* Auf breiten Bildschirmen (iPad) fallen leerer Himmel oben und leeres Meer unten weg, dafür wird das Spiel größer. Gezeigt wird y0 bis y0+u. */
+function size(){const box=$('stage'),vw=innerWidth,vh=document.body.clientHeight-parseFloat(getComputedStyle(document.body).paddingBottom),min=Math.min(H-1,everLive?1722:1715*vh/(vh-56)),u=clamp(W*vh/vw,min,H),y0=60*(H-u)/(H-min),q=Math.min(vw/W,vh/u);
+ box.style.width=W*q+'px';box.style.height=u*q+'px';cv.style.top=-y0*q+'px';const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.min(1080,Math.round(r.width*d));cv.height=Math.round(cv.width*16/9);
  /* Himmel und Meer hinter dem Spiel, damit die Seiten auf breiten Bildschirmen nicht abgeschnitten sind */
- const k=$('sky'),w=innerWidth,h=innerHeight,z=r.width/W;k.width=Math.round(w*d);k.height=Math.round(h*d);k.style.width=w+'px';k.style.height=h+'px';const x=k.getContext('2d');x.setTransform(z*d,0,0,z*d,r.left*d,r.top*d);paintSky(x,-r.left/z,(w-r.left)/z)}
+ const k=$('sky'),w=innerWidth,h=innerHeight,z=r.width/W;k.width=Math.round(w*d);k.height=Math.round(h*d);k.style.width=w+'px';k.style.height=h+'px';const x=k.getContext('2d');x.setTransform(z*d,0,0,z*d,r.left*d,(r.top-y0*z)*d);paintSky(x,-r.left/z,(w-r.left)/z)}
 /* Vollbild blendet auch Uhrzeit und Akku aus */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const HOME=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 async function vollbild(){const e=document.documentElement;try{if(fsEl()){await (document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
   await (e.requestFullscreen||e.webkitRequestFullscreen).call(e);await new Promise(f=>setTimeout(f,700));if(!fsEl())throw 0;document.body.classList.add('clean')}catch{vollHilfe()}}
 /* Eingebettete Ansichten und das iPhone erlauben kein Vollbild. Dann steht hier der Weg, der geht. */
-function vollHilfe(){const L=HOME?['Das Spiel läuft schon ohne Browser-Leisten. Mehr Vollbild erlaubt dein Gerät hier nicht.','Tippe auf „Knöpfe weg“, dann ist nur das Spiel zu sehen.']
-  :!CAN||self!==top?['Du siehst gerade nur die Vorschau. Hier ist kein Vollbild erlaubt, und echte Geschenke kommen hier nicht an.','Öffne in Safari diese Adresse:','etikettwerk2026.github.io/insel-der-laender']
+function vollHilfe(){const L=!CAN||self!==top?['Du siehst gerade nur die Vorschau. Hier ist kein Vollbild erlaubt, und echte Geschenke kommen hier nicht an.','Öffne in Safari diese Adresse:','etikettwerk2026.github.io/insel-der-laender']
   :['Diese Ansicht erlaubt kein Vollbild. So geht es trotzdem:','1. Öffne diese Seite in Safari.','2. Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.','3. Starte das Spiel über das neue Symbol. Dann sind die Leisten von Safari weg.','4. Trage dort unter „Einstellen“ einmal deinen TikTok-Namen und den Schlüssel ein. Schließe danach das Spiel in Safari.'];
  $('ft').replaceChildren(...L.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));$('fd').showModal()}
-for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('full').textContent=fsEl()?'Vollbild aus':'Vollbild';size()});
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{if(!HOME)$('full').textContent=fsEl()?'Vollbild aus':'Vollbild';size()});
 let last=0,simT=1,kt=0;const ry={};
 function step(d){T+=d;if((kt+=d)>5){kt=0;keep()}late();shake*=Math.exp(-7*d);tiles.forEach(t=>t.f+=d);
  for(const s of shots)s.t+=d;const done=shots.filter(s=>s.t>=.62);shots=shots.filter(s=>s.t<.62);done.forEach(s=>hit(s));
@@ -387,7 +391,7 @@ function onEvent(m){const d=m.data||{},who=d.nickname||d.uniqueId||'Gast',uid=St
   const i=act(cs[0]);if(i>=0)support(i,CHAT,who,1,'');else{collect(uid,who,cs[0],CHAT,'');rowsQ();kt=Math.max(kt,4.8)}}}
 const cool=new Map;
 addEventListener('pagehide',()=>{if(everLive&&phase==='run'){shots.forEach(s=>hit(s,true));shots=[]}keep()});
-function goLive(){if(!everLive){everLive=true;sim=false;qual=news=null;fests=[];G=[];lastTop=null;quiet=45;fav.clear();link.clear();wins={};bank=[];don.clear();donN.clear();round=0;S.t=copy(cfg);if(!restore())newRound();buttons();rowsQ();document.body.className='live clean';for(const d of document.querySelectorAll('dialog[open]'))d.close()}live=true;why='';status();awake()}
+function goLive(){if(!everLive){everLive=true;sim=false;qual=news=null;fests=[];G=[];lastTop=null;quiet=45;fav.clear();link.clear();wins={};bank=[];don.clear();donN.clear();round=0;S.t=copy(cfg);if(!restore())newRound();buttons();rowsQ();document.body.className='live clean';size();for(const d of document.querySelectorAll('dialog[open]'))d.close()}live=true;why='';status();awake()}
 /* Bildschirm bleibt an, solange das Live läuft */
 let wl;async function awake(){try{if(live&&document.visibilityState==='visible'&&(!wl||wl.released))wl=await navigator.wakeLock.request('screen')}catch{}}
 document.addEventListener('visibilitychange',awake);
@@ -402,7 +406,7 @@ function connect(){clearTimeout(timer);wantWs=true;const eu=S.user&&S.key;let me
 function euler(x){const d=x.data||{},u=d.user||{},b={msgId:d.common?.msgId,userId:u.userId||u.uniqueId,nickname:u.nickname||u.uniqueId};
  if(x.type==='WebcastChatMessage')onEvent({event:'chat',data:{...b,comment:d.comment}});
  else if(x.type==='WebcastGiftMessage'){const g=d.giftDetails||{};onEvent({event:'gift',data:{...b,giftId:d.giftId,giftName:g.giftName,diamondCount:g.diamondCount,giftType:g.giftType,giftPictureUrl:g.giftImage?.url?.[0]||g.giftImage?.giftPictureUrl,repeatCount:d.repeatCount,repeatEnd:!!d.repeatEnd,groupId:d.groupId}})}}
-let everLive=false;
+
 function status(){const src=S.user&&S.key?'TikTok':'TikFinity auf diesem PC';
  $('msg').textContent=live?'Live verbunden. Geschenke zählen von allein.':why||(everLive?'Verbindung verloren. Ich versuche es weiter.':'TEST: Im echten Live kommen Geschenke von allein.');
  $('stat').textContent=$('msg').textContent;$('test').hidden=everLive;$('sim').setAttribute('aria-pressed',sim);$('net').hidden=!CAN;
@@ -431,7 +435,8 @@ $('tu').onclick=()=>testBid(10);$('tr').onclick=()=>testBid(1);$('tg').onclick=(
 $('bon').onchange=()=>{S.bonus=$('bon').checked;save()};
 $('reset').onclick=()=>{const b=$('reset');if(!b.dataset.a){b.dataset.a=1;b.textContent='Wirklich alles löschen?';return}delete b.dataset.a;b.textContent='Alles auf Anfang';S={...copy(DEF),snd:S.snd,music:S.music,vol:S.vol,user:S.user,key:S.key};saveT();G=[];wins={};bank=[];fav.clear();link.clear();round=0;lastTop=qual=news=null;fests=[];newRound();buttons();rowsQ();$('dlg').close()};
 $('more').onclick=()=>document.body.classList.remove('clean');
-$('full').onclick=vollbild;$('fok').onclick=()=>$('fd').close();$('hide').onclick=()=>document.body.classList.add('clean');
+/* Vom Home-Bildschirm läuft das Spiel schon ohne Leisten, der Knopf ist dort überflüssig */
+if(HOME){$('full').remove();$('hide').parentElement.style.gridTemplateColumns='repeat(3,minmax(0,1fr))'}else $('full').onclick=vollbild;$('fok').onclick=()=>$('fd').close();$('hide').onclick=()=>document.body.classList.add('clean');
 $('c').onclick=()=>{if(tapFree){tapFree=false;return}document.body.classList.remove('clean')};
 $('set').onclick=()=>{rows();$('mins').value=S.mins;$('bon').checked=S.bonus;$('auto').checked=S.auto;$('user').value=S.user;$('key').value=S.key;$('snd').checked=S.snd;$('mus').checked=S.music;$('vol').value=S.vol;status();$('dlg').showModal()};
 $('ok').onclick=()=>$('dlg').close();$('dlg').onclose=()=>learn=-1;
