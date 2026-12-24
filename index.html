@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Insel der Länder</title>
 <meta name="claude:search" content="Ein Hochformat-Spiel für einen Livestream: Fünf Länder erobern eine Insel aus Sechseck-Feldern, jedes Geschenk bringt einem Land Felder. Geschenke zählen auch für wartende Länder; nach jeder Runde ersetzt das erste der Warteliste das letzte. Mit Liste der Geschenke, Testknöpfen, Rangliste, Top-Spendern, Runden-Uhr, Siegerbild, Warteliste und Einstellungen. Helles Comic-Meer mit wehenden Flaggen. Auch: Länder-Duell, Flaggen-Kampf, Country Battle.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Insel"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
 <style>
 :root{color-scheme:light;--ink:#06303f;--sun:#ffd23c}
@@ -54,6 +54,7 @@ dialog p{font-size:14px;margin:8px 0}label{display:block;margin:6px 0}
 <div id="net"><label>Dein TikTok-Name <input id="user" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ohne @"></label>
 <label>Schlüssel von Euler Stream (nur ohne TikFinity nötig) <input id="key" type="password" autocomplete="off"></label></div>
 <p id="info"></p><div class="end"><button id="con">Mit TikTok verbinden</button><button id="reset">Alles auf Anfang</button><button id="ok" class="go">Fertig</button></div></dialog>
+<dialog id="fd"><h2>Vollbild</h2><div id="ft"></div><div class="end"><button id="fok" class="go">Verstanden</button></div></dialog>
 <dialog id="qd"><h2>Warteliste</h2><p>Wer sein Land in den Chat schreibt, dessen Geschenke zählen alle dafür, auch große wie das Universum. Platz 1 kommt nach der Runde ins Spiel, das letzte Land fliegt raus.</p><div id="ql"></div>
 <div id="test"><label>Test: Geschenk für <select id="tc"></select></label><div class="end"><button id="tu" class="go">10 Rosen schicken</button><button id="tr">1 Rose schicken</button><button id="tg">Galaxy schicken (1.000)</button><button id="tv">Universum schicken (44.999)</button></div></div>
 <div class="end"><button id="qok">Schließen</button></div></dialog>
@@ -352,7 +353,14 @@ function size(){const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixe
  const k=$('sky'),w=innerWidth,h=innerHeight,z=r.width/W;k.width=Math.round(w*d);k.height=Math.round(h*d);k.style.width=w+'px';k.style.height=h+'px';const x=k.getContext('2d');x.setTransform(z*d,0,0,z*d,r.left*d,r.top*d);paintSky(x,-r.left/z,(w-r.left)/z)}
 /* Vollbild blendet auch Uhrzeit und Akku aus */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-async function vollbild(){const e=document.documentElement;try{if(fsEl())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else{await (e.requestFullscreen||e.webkitRequestFullscreen).call(e);document.body.classList.add('clean')}}catch{$('full').textContent='Geht hier nicht'}}
+const HOME=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+async function vollbild(){const e=document.documentElement;try{if(fsEl()){await (document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  await (e.requestFullscreen||e.webkitRequestFullscreen).call(e);await new Promise(f=>setTimeout(f,700));if(!fsEl())throw 0;document.body.classList.add('clean')}catch{vollHilfe()}}
+/* Eingebettete Ansichten und das iPhone erlauben kein Vollbild. Dann steht hier der Weg, der geht. */
+function vollHilfe(){const L=HOME?['Das Spiel läuft schon ohne Browser-Leisten. Mehr Vollbild erlaubt dein Gerät hier nicht.','Tippe auf „Knöpfe weg“, dann ist nur das Spiel zu sehen.']
+  :!CAN||self!==top?['Du siehst gerade nur die Vorschau. Hier ist kein Vollbild erlaubt, und echte Geschenke kommen hier nicht an.','Öffne in Safari diese Adresse:','etikettwerk2026.github.io/insel-der-laender']
+  :['Diese Ansicht erlaubt kein Vollbild. So geht es trotzdem:','1. Öffne diese Seite in Safari.','2. Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.','3. Starte das Spiel über das neue Symbol. Dann sind die Leisten von Safari weg.','4. Trage dort unter „Einstellen“ einmal deinen TikTok-Namen und den Schlüssel ein. Schließe danach das Spiel in Safari.'];
+ $('ft').replaceChildren(...L.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));$('fd').showModal()}
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('full').textContent=fsEl()?'Vollbild aus':'Vollbild';size()});
 let last=0,simT=1,kt=0;const ry={};
 function step(d){T+=d;if((kt+=d)>5){kt=0;keep()}late();shake*=Math.exp(-7*d);tiles.forEach(t=>t.f+=d);
@@ -423,7 +431,7 @@ $('tu').onclick=()=>testBid(10);$('tr').onclick=()=>testBid(1);$('tg').onclick=(
 $('bon').onchange=()=>{S.bonus=$('bon').checked;save()};
 $('reset').onclick=()=>{const b=$('reset');if(!b.dataset.a){b.dataset.a=1;b.textContent='Wirklich alles löschen?';return}delete b.dataset.a;b.textContent='Alles auf Anfang';S={...copy(DEF),snd:S.snd,music:S.music,vol:S.vol,user:S.user,key:S.key};saveT();G=[];wins={};bank=[];fav.clear();link.clear();round=0;lastTop=qual=news=null;fests=[];newRound();buttons();rowsQ();$('dlg').close()};
 $('more').onclick=()=>document.body.classList.remove('clean');
-$('full').onclick=vollbild;$('hide').onclick=()=>document.body.classList.add('clean');
+$('full').onclick=vollbild;$('fok').onclick=()=>$('fd').close();$('hide').onclick=()=>document.body.classList.add('clean');
 $('c').onclick=()=>{if(tapFree){tapFree=false;return}document.body.classList.remove('clean')};
 $('set').onclick=()=>{rows();$('mins').value=S.mins;$('bon').checked=S.bonus;$('auto').checked=S.auto;$('user').value=S.user;$('key').value=S.key;$('snd').checked=S.snd;$('mus').checked=S.music;$('vol').value=S.vol;status();$('dlg').showModal()};
 $('ok').onclick=()=>$('dlg').close();$('dlg').onclose=()=>learn=-1;
