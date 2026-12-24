@@ -12,7 +12,6 @@
 html,body{height:100%;margin:0}
 /* Farbe hinter Uhrzeit und Rand, auch im Vollbild von Safari, das sonst weiß bleibt */
 html,html:fullscreen,html::backdrop{background:#7be3ee linear-gradient(#7be3ee 50%,#04587a 50%)}html:-webkit-full-screen{background:#7be3ee linear-gradient(#7be3ee 50%,#04587a 50%)}
-@media(display-mode:standalone){html{height:100vh}}
 body{background:linear-gradient(#7be3ee,#18bfd2 24%,#0596b4 60%,#04587a);color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
 #stage{position:relative;overflow:hidden}
 @media(min-aspect-ratio:10/16){#c{-webkit-mask:linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000);mask:linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000)}}
@@ -29,7 +28,7 @@ button[aria-pressed=true]{background:var(--sun)}
 #gifts button{display:grid;justify-items:center;padding:5px 0;font-size:clamp(11px,2.9vmin,13px);line-height:1.15;min-height:56px}
 #gifts canvas{position:static;width:30px;height:30px}
 .row button{font-size:13px;line-height:1.1;padding:4px}
-#sky{position:fixed;inset:0}#still{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.home body{padding-top:36px}@media(max-aspect-ratio:10/18){.home body{padding-top:0}}.clean #ctl{display:none}#bar{position:absolute;inset:auto 3% 6px;display:none;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;color:#ffd23c;font-size:13px;line-height:1.2}.clean #bar{display:grid}.live #bar{display:none}.live #gifts,.live .t{display:none}.live .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sky{position:absolute;left:0;top:0}#still{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.home{background:#04587a}.home body{padding-top:36px}@media(max-aspect-ratio:10/18){.home body{padding-top:0}}.clean #ctl{display:none}#bar{position:absolute;inset:auto 3% 6px;display:none;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;color:#ffd23c;font-size:13px;line-height:1.2}.clean #bar{display:grid}.live #bar{display:none}.live #gifts,.live .t{display:none}.live .row{grid-template-columns:repeat(2,minmax(0,1fr))}
 dialog{border:0;border-radius:18px;padding:18px;width:min(94vw,480px);max-height:92dvh;overflow:auto;color:var(--ink);background:#fff}
 dialog::backdrop{background:#022f40cc}
 h2{font:400 28px/1.05 "Lilita One",Impact,sans-serif;margin:0 0 10px}
@@ -66,6 +65,7 @@ dialog p{font-size:14px;margin:8px 0}label{display:block;margin:6px 0}
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),W=1080,H=1920,TAU=Math.PI*2;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const HOME=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const LOCAL=location.protocol==='file:'||/^(localhost|127\.)/.test(location.hostname);
 const CAN=LOCAL||!/claude|anthropic/.test(location.hostname),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -147,11 +147,11 @@ const COIN=1,CHAT=.01; /* 1 Münze = 1 Punkt, 1 Kommentar mit Land = 0,01 Punkte
 const BASE=15,POW=.75,shares=()=>{const w=pts.map(p=>(BASE+p)**POW),n=w.reduce((a,b)=>a+b);return w.map(x=>x/n)},pct=x=>(x*100).toFixed(1).replace('.',',')+' %';
 
 /* ---------- Insel ---------- */
-const R=33,CX0=540,CY=694,SQ=.82,tiles=[],near=new Map;
-for(let r=-10;r<=10;r++)for(let q=-10;q<=10;q++){const x=(q+(r&1?.5:0))*R*1.732,y=r*R*1.5*SQ,a=Math.atan2(y/222,x/412),d=Math.hypot(x/412,y/222);
+const R=33,CX0=540,CY=691,SQ=.755,tiles=[],near=new Map;
+for(let r=-10;r<=10;r++)for(let q=-10;q<=10;q++){const x=(q+(r&1?.5:0))*R*1.732,y=r*R*1.5*SQ,a=Math.atan2(y/204,x/412),d=Math.hypot(x/412,y/204);
  if(d<1+.09*Math.sin(a*3+1)+.06*Math.sin(a*7)){near.set(q+','+r,tiles.length);tiles.push({x:CX0+x,y:CY+y,q,r,o:0,f:9})}}
 tiles.forEach(t=>{const o=t.r&1;t.n=[[1,0],[o?1:0,1],[o?0:-1,1],[-1,0],[o?0:-1,-1],[o?1:0,-1]].map(([a,b])=>near.get((t.q+a)+','+(t.r+b))??-1)});
-const N=tiles.length,CAP=[[-265,-62],[0,-108],[265,-62],[-144,108],[144,108]].map(([a,b])=>[CX0+a,CY+b]),FLOOR=6;
+const N=tiles.length,CAP=[[-265,-57],[0,-99],[265,-57],[-144,99],[144,99]].map(([a,b])=>[CX0+a,CY+b]),FLOOR=6;
 const hex=(p,x,y,r=R)=>{for(let i=0;i<6;i++){const a=(i*60-30)*Math.PI/180;p[i?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a)*SQ)}p.closePath()};
 const Z=()=>Array(K).fill(0);
 let pts,sup,fav=new Map,lead,phase,left,round=0,wins={},bank=[],paused=false,cen=CAP.map(c=>[...c]),wt=Z(),paths=[];
@@ -352,15 +352,18 @@ function cheers(e){const o=calm?1:clamp(e.t*6,0,1),z=clamp((FT[e.k]-e.t)*4,0,1),
 const imgs={};const pic=i=>photo(S.t[i].img);function photo(u){if(!u)return;const m=imgs[u]??=Object.assign(new Image,{src:u});return m.complete&&m.naturalWidth?m:null}
 /* Volle Breite. iPad: unten weniger Meer. iPhone (hoch): Das Spiel rutscht um y0 nach unten, weil beim Zuschauer oben Profil und Rangliste von TikTok liegen.
    Gemessen am Zuschauer-Handy: frei sind etwa 15 bis 64 Prozent der Bildhöhe. */
-function size(){const box=$('stage'),vw=innerWidth,cs=getComputedStyle(document.body),vh=document.body.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),u=Math.max(W*vh/vw,1085,everLive?0:1030*vh/(vh-56)),q=Math.min(vw/W,vh/u),a=u/W,y0=clamp((a-1.5)/.25,0,1)*(.125+clamp((a-1.78)/.3,0,1)*.033)*u;
+function size(){
+ /* Vom Home-Bildschirm meldet iOS die Höhe ohne Uhrzeile, unten bliebe sonst ein Streifen frei. Darum gilt dort die echte Bildschirmhöhe. */
+ const lo=Math.min(screen.width,screen.height),hi=Math.max(screen.width,screen.height),up=innerHeight>innerWidth,full=HOME&&Math.abs(innerWidth-(up?lo:hi))<2?Math.max(innerHeight,up?hi:lo):innerHeight;
+ if(HOME)document.documentElement.style.height=document.body.style.height=full+'px';
+ const box=$('stage'),vw=innerWidth,cs=getComputedStyle(document.body),vh=document.body.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),u=Math.max(W*vh/vw,1085,everLive?0:1030*vh/(vh-56)),q=Math.min(vw/W,vh/u),a=u/W,y0=clamp((a-1.5)/.25,0,1)*(.125+clamp((a-1.78)/.3,0,1)*.033)*u;
  box.style.width=W*q+'px';box.style.height=u*q+'px';cv.style.top=y0*q+'px';const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.min(1080,Math.round(r.width*d));cv.height=Math.round(cv.width*16/9);
  /* Himmel und Meer hinter dem Spiel, damit die Seiten auf breiten Bildschirmen nicht abgeschnitten sind */
- const k=$('sky'),w=innerWidth,h=innerHeight,z=r.width/W;k.width=Math.round(w*d);k.height=Math.round(h*d);k.style.width=w+'px';k.style.height=h+'px';const x=k.getContext('2d');x.setTransform(z*d,0,0,z*d,r.left*d,(r.top+y0*z)*d);paintSky(x,-r.left/z,(w-r.left)/z)}
+ const k=$('sky'),w=innerWidth,h=full,z=r.width/W;k.width=Math.round(w*d);k.height=Math.round(h*d);k.style.width=w+'px';k.style.height=h+'px';const x=k.getContext('2d');x.setTransform(z*d,0,0,z*d,r.left*d,(r.top+y0*z)*d);paintSky(x,-r.left/z,(w-r.left)/z)}
 /* Vollbild blendet auch Uhrzeit und Akku aus. Das Kreuz von Safari auf dem iPad verschwindet nach 4 Sekunden, aber nur solange ein Video mit Ton läuft.
    Darum läuft im Vollbild hinter dem Spiel ein stilles, einfarbiges Video (WebKit-Fehler 263876). */
 const still=on=>{const v=$('still');if(on)v.play().catch(()=>{});else v.pause()};
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const HOME=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 async function vollbild(){const e=document.documentElement;still(!fsEl());try{if(fsEl()){await (document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
   await (e.requestFullscreen||e.webkitRequestFullscreen).call(e);await new Promise(f=>setTimeout(f,700));if(!fsEl())throw 0;document.body.classList.add('clean')}catch{still(false);vollHilfe()}}
 /* Eingebettete Ansichten und das iPhone erlauben kein Vollbild. Dann steht hier der Weg, der geht. */
