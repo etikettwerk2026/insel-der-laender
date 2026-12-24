@@ -111,6 +111,7 @@ gg(x){x.fillStyle='#ff9d00';x.beginPath();x.roundRect(4,16,92,68,20);x.fill();x.
 cone(x){x.fillStyle='#d98a35';x.beginPath();x.moveTo(28,48);x.lineTo(50,98);x.lineTo(72,48);x.fill();x.strokeStyle='#a45d17';x.lineWidth=3;x.beginPath();x.moveTo(38,50);x.lineTo(57,80);x.moveTo(62,50);x.lineTo(43,80);x.stroke();x.fillStyle='#ff9ec4';x.beginPath();x.arc(50,32,26,0,TAU);x.fill();x.fillStyle='#ffd0e2';x.beginPath();x.arc(41,23,9,0,TAU);x.fill();x.fillStyle='#ff9ec4';x.beginPath();x.roundRect(22,40,56,14,7);x.fill()},
 heart(x){x.fillStyle='#ff2f5f';x.beginPath();x.moveTo(50,90);x.bezierCurveTo(-14,44,16,0,50,28);x.bezierCurveTo(84,0,114,44,50,90);x.fill();x.fillStyle='#ff9ab0';x.beginPath();x.ellipse(31,33,10,7,-.7,0,TAU);x.fill()},
 box(x){x.fillStyle='#8d2be0';x.fillRect(16,42,68,50);x.fillStyle='#a950f5';x.fillRect(10,28,80,20);x.fillStyle='#ffd23c';x.fillRect(43,28,14,64);x.strokeStyle='#ffd23c';x.lineWidth=7;x.beginPath();x.ellipse(36,18,13,9,.4,0,TAU);x.ellipse(64,18,13,9,-.4,0,TAU);x.stroke()},
+chili(x){x.fillStyle='#e0123f';x.beginPath();x.moveTo(66,24);x.bezierCurveTo(98,40,70,96,10,90);x.bezierCurveTo(46,80,42,52,44,36);x.quadraticCurveTo(50,18,66,24);x.fill();x.lineCap='round';x.strokeStyle='#ff8aa0';x.lineWidth=6;x.beginPath();x.moveTo(68,42);x.quadraticCurveTo(68,62,52,74);x.stroke();x.fillStyle='#17a650';x.beginPath();x.moveTo(40,38);x.quadraticCurveTo(42,14,62,16);x.quadraticCurveTo(80,20,78,36);x.quadraticCurveTo(68,28,60,36);x.quadraticCurveTo(50,28,40,38);x.fill();x.strokeStyle='#0b7a3b';x.lineWidth=8;x.beginPath();x.moveTo(62,18);x.quadraticCurveTo(64,8,76,5);x.stroke()},
 planet(x){x.fillStyle='#8d2be0';x.beginPath();x.arc(50,50,30,0,TAU);x.fill();x.fillStyle='#c58bff';x.beginPath();x.ellipse(40,38,11,7,-.6,0,TAU);x.fill();x.lineCap='round';x.strokeStyle='#ffd23c';x.lineWidth=9;x.beginPath();x.ellipse(50,52,46,14,-.35,-.35,Math.PI+.35);x.stroke();x.fillStyle='#ffd23c';starPath(x,84,18,10,-Math.PI/2);x.fill();starPath(x,14,84,8,-Math.PI/2);x.fill()}};
 const norm=s=>String(s??'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 /* Ländernamen in vielen Sprachen, damit ein Kommentar wie "Maroc", "Fas" oder "المغرب" erkannt wird */
@@ -120,18 +121,22 @@ for(const[n,c]of Object.entries({usa:'us',amerika:'us',america:'us',england:'gb'
 for(const l of ['de','en','tr','ar','fr','es','it','pl','ro','ru','uk','sq','hr','sr','bs','el','pt','nl','hu','bg','mk','cs','sk','sl','sv','da','fa','ku'])try{const d=new Intl.DisplayNames([l],{type:'region',fallback:'none'});for(const c in LAND)addName(d.of(c.toUpperCase())||'',c)}catch{}
 function countries(text){const out=new Set,t=String(text??'');for(const f of t.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu)||[]){const c=[...f].map(x=>String.fromCharCode(x.codePointAt(0)-0x1F1E6+97)).join('');if(LAND[c])out.add(c)}
  const w=norm(t).split(' ');for(let i=0;i<w.length;i++)for(let k=Math.min(6,w.length-i);k;k--){const c=NAMES.get(w.slice(i,i+k).join(' '));if(c){out.add(c);i+=k-1;break}}return[...out]}
-const iconOf=n=>{n=norm(n);return /\bros/.test(n)?'rose':/tiktok/.test(n)?'note':/^gg/.test(n)?'gg':/ice|eis/.test(n)?'cone':/heart|herz|love/.test(n)?'heart':/univers|galax|planet/.test(n)?'planet':'box'};
+const iconOf=n=>{n=norm(n);return /\bros/.test(n)?'rose':/tiktok/.test(n)?'note':/^gg/.test(n)?'gg':/chil/.test(n)?'chili':/ice|eis/.test(n)?'cone':/heart|herz|love/.test(n)?'heart':/univers|galax|planet/.test(n)?'planet':'box'};
 let ic={};const icon=n=>{const k=iconOf(n);return ic[k]??=mk(200,200,x=>{x.scale(2,2);ICON[k](x)})};
 
 /* ---------- Einstellungen ---------- */
-const DEF={t:[{c:'de',gift:'Rose'},{c:'tr',gift:'TikTok'},{c:'it',gift:'Ice Cream Cone'},{c:'pl',gift:'GG'},{c:'sy',gift:'Love you'}],mins:10,snd:true,bonus:true,auto:true,price:{},music:true,vol:70,user:'',key:''};
+const DEF={t:[{c:'de',gift:'Rose'},{c:'tr',gift:'TikTok'},{c:'it',gift:'Eiswaffel'},{c:'pl',gift:'GG'},{c:'sy',gift:'Chili'}],v:2,mins:10,snd:true,bonus:true,auto:true,price:{},music:true,vol:70,user:'',key:''};
 const K=5,copy=o=>JSON.parse(JSON.stringify(o)),store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{}};
-let S=copy(DEF);{const o=load('insel3');if(o?.t?.length===K&&o.t.every(t=>LAND[t.c]))S={...S,...o}}
+/* TikTok meldet Geschenke auf Englisch. Im Bild steht der Name aus der deutschen App. */
+const GERMAN={'ice cream cone':'Eiswaffel','chilli pepper':'Chili','chili pepper':'Chili',chilli:'Chili',universe:'Universum','tiktok universe':'Universum'},german=n=>GERMAN[norm(n)]||String(n);
+/* Stand von vor Version 2: Namen eindeutschen, Chili ersetzt "Love you" */
+const update=o=>{if(o.v>=2)return o;const has=o.t.some(t=>norm(t.gift)==='chili');for(const t of o.t){t.gift=german(t.gift);if(!has&&norm(t.gift)==='love you'){t.gift='Chili';delete t.id;delete t.img}}o.v=2;return o};
+let S=copy(DEF);{const o=load('insel3');if(o?.t?.length===K&&o.t.every(t=>LAND[t.c]))S={...S,...update(o)}}
 let cfg=copy(S.t); /* gespeicherte Aufstellung; S.t ist die laufende */
 const save=()=>store('insel3',{...S,t:cfg}),saveT=()=>{cfg=copy(S.t);save()};
 const nm=i=>LAND[S.t[i].c][0];
 /* Preis eines Geschenks: Sobald es im Live ankommt, gilt der echte Münzwert aus TikTok. Vorher: belegte Preise, sonst "ca.". */
-const SURE={rose:1,tiktok:1,gg:1},ABOUT={'ice cream cone':1,'love you':1,'heart me':1,'thumbs up':1,'cake slice':1};
+const SURE={rose:1,tiktok:1,gg:1,eiswaffel:1,chili:1},ABOUT={'love you':1,'heart me':1,'thumbs up':1,'cake slice':1};
 const priceTxt=n=>{n=norm(n);const v=S.price[n]??SURE[n];return v?coinTxt(v):ABOUT[n]?'ca. '+coinTxt(ABOUT[n]):'Preis in TikTok'};
 const seePrice=(n,v)=>{n=norm(n);if(v>0&&S.price[n]!==v){S.price[n]=v;save()}};
 const ART={tr:'die ',ch:'die ',ua:'die ',us:'die ',nl:'die ',sk:'die ',mn:'die ',ae:'die ',ph:'die ',md:'die ',cd:'die ',do:'die ',cf:'die ',mv:'die ',bs:'die ',sc:'die ',km:'die ',ci:'die ',gm:'',iq:'den ',ir:'den ',lb:'den ',sd:'den ',ss:'den ',td:'den ',ye:'den ',sn:'den ',ne:'den ',va:'die '},fuer=c=>'für '+(ART[c]||'')+LAND[c][0];
@@ -232,8 +237,8 @@ function named(uid,cs,text){if(cs.length!==1)return;const o=G.filter(e=>!e.c&&e.
 /* Bonus vom Spiel: nur wenn eine Minute kein Geschenk kam. Nimmt nie einem beschenkten Land die Führung weg. */
 function bonus(){const paid=sup.some(m=>m.size),top=Math.max(...pts);for(let k=0;k<2;k++){const p=Math.ceil(rnd(0,3)),L=S.t.map((t,i)=>i).filter(i=>!paid||i===lead||pts[i]+2*p<top);if(L.length){const i=L[Math.floor(Math.random()*L.length)];shots.push({i,p,bonus:true,t:-k*.7,a:rnd(-1,1),m:.8})}}}
 /* Sicherung nur im echten Betrieb: Warteliste und Stand überleben einen Neustart */
-function keep(){if(everLive)store('insel3live',{ms:Date.now(),G,t:S.t,wins,round,phase,left,pts,sum,bank,stamp,sup:sup.map(m=>[...m]),fav:[...fav],link:[...link],don:[...don],donN:[...donN]})}
-function restore(){const o=load('insel3live');if(!o||o.t?.length!==K)return false;G=o.G||[];(o.link||[]).forEach(([k,v])=>link.set(k,v));stamp=o.stamp||0;wins=o.wins||{};S.t=o.t;
+function keep(){if(everLive)store('insel3live',{v:2,ms:Date.now(),G,t:S.t,wins,round,phase,left,pts,sum,bank,stamp,sup:sup.map(m=>[...m]),fav:[...fav],link:[...link],don:[...don],donN:[...donN]})}
+function restore(){const o=load('insel3live');if(!o||o.t?.length!==K)return false;update(o);G=o.G||[];(o.link||[]).forEach(([k,v])=>link.set(k,v));stamp=o.stamp||0;wins=o.wins||{};S.t=o.t;
  if(Date.now()-o.ms<6e5){round=o.round;pts=o.pts;sup=o.sup.map(m=>new Map(m));fav=new Map(o.fav);phase=o.phase;left=o.left;sum=o.sum;bank=o.bank;don=new Map(o.don);donN=new Map(o.donN);brk=PAUSE;shots=[];lead=Math.max(...pts)>0?pts.indexOf(Math.max(...pts)):-1;wt=Z();solve();$('next').textContent=phase==='end'?'Nächste Runde':'Runde beenden'}
  else{round=0;bank=[];newRound()}lastTop=queue()[0]?.c;return true}
 function support(i,p,who,n,gift){ /* Punkte p für Land i. Nach Rundenende zählt es für die nächste Runde. */
@@ -360,7 +365,7 @@ const giftFor=(i,n,coins,who,gift)=>{tell(who,S.t[i].c,n*coins);support(i,n*coin
 let ws,wantWs=false,learn=-1;const seen=new Set,streak=new Map;
 function onEvent(m){const d=m.data||{},who=d.nickname||d.uniqueId||'Gast',uid=String(d.userId||d.uniqueId||who);
  if(d.msgId){if(seen.has(d.msgId))return;seen.add(d.msgId);if(seen.size>5000)seen.delete(seen.values().next().value)}
- if(m.event==='gift'){const name=d.giftName||d.extendedGiftInfo?.name||'Geschenk';seePrice(name,+d.diamondCount);{const t=S.t.find(t=>t.id!=null&&String(t.id)===String(d.giftId));if(t)seePrice(t.gift,+d.diamondCount)}const rep=Math.max(1,+d.repeatCount||1);let n=rep;
+ if(m.event==='gift'){const name=german(d.giftName||d.extendedGiftInfo?.name||'Geschenk');seePrice(name,+d.diamondCount);{const t=S.t.find(t=>t.id!=null&&String(t.id)===String(d.giftId));if(t)seePrice(t.gift,+d.diamondCount)}const rep=Math.max(1,+d.repeatCount||1);let n=rep;
   if(+d.giftType===1){const k=uid+'|'+(d.giftId||name)+'|'+(d.groupId||''),p=streak.get(k)||0;n=rep>=p?rep-p:rep;const end=d.repeatEnd===true||d.repeatEnd===1||d.repeatEnd==='true';if(end&&!d.groupId)streak.delete(k);else streak.set(k,rep);if(streak.size>5000)streak.delete(streak.keys().next().value)}
   if(learn>=0){const t=S.t[learn];t.gift=String(name);t.id=d.giftId;t.img=/^https:/.test(d.giftPictureUrl||'')?d.giftPictureUrl:'';S.t.forEach((o,j)=>{if(j!==learn&&o.id===t.id)delete o.id});learn=-1;saveT();rows();buttons()}
    const img=/^https:/.test(d.giftPictureUrl||'')?d.giftPictureUrl:'';if(n<1)return;const coins=n*Math.max(1,+d.diamondCount||1);
@@ -396,7 +401,7 @@ function status(){const src=S.user&&S.key?'TikTok':'TikFinity auf diesem PC';
 function buttons(){$('gifts').replaceChildren(...S.t.map((t,i)=>{const b=document.createElement('button');b.id='g'+i;b.append(mk(100,100,x=>x.drawImage(icon(t.gift),0,0,100,100)),nm(i));b.onclick=()=>{if(!everLive)giftFor(i,$('ten').ariaPressed==='true'?10:1,1,'Du',t.gift)};return b}))}
 function rows(){$('rows').replaceChildren(...S.t.map((t,i)=>{const r=document.createElement('div');r.className='r';const s=document.createElement('select');s.id='land'+i;s.ariaLabel='Land '+(i+1);for(const k of CODES)s.add(new Option(LAND[k][0],k,false,k===t.c));[...s.options].forEach(o=>o.disabled=G.some(e=>e.c===o.value));
  s.onchange=()=>{const j=S.t.findIndex(o=>o.c===s.value);if(j>=0)S.t[j].c=t.c;t.c=s.value;saveT();rows();buttons()};
- const n=document.createElement('input');n.id='gift'+i;n.value=t.gift;n.maxLength=40;n.ariaLabel='Geschenk für Land '+(i+1);n.onchange=()=>{t.gift=n.value.trim()||'Rose';delete t.id;delete t.img;saveT();buttons()};
+ const n=document.createElement('input');n.id='gift'+i;n.value=t.gift;n.maxLength=40;n.ariaLabel='Geschenk für Land '+(i+1);n.onchange=()=>{t.gift=n.value=german(n.value.trim()||'Rose');delete t.id;delete t.img;saveT();buttons()};
  r.append(s,n);if(CAN){const b=document.createElement('button');b.id='learn'+i;b.textContent=learn===i?'Warte …':'Lernen';b.onclick=()=>{learn=learn===i?-1:i;rows()};r.append(b)}return r}))}
 function rowsQ(){const gr=new Map;for(const e of G){const k=(e.c||'')+'|'+e.uid;(gr.get(k)||gr.set(k,[]).get(k)).push(e)}const Q=queue();
  const L=[...gr.values()].sort((a,b)=>(a[0].c?Q.findIndex(q=>q.c===a[0].c):-1)-(b[0].c?Q.findIndex(q=>q.c===b[0].c):-1));
