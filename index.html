@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Insel der Länder</title>
-<meta name="claude:search" content="Ein Hochformat-Spiel für einen Livestream: Fünf Länder erobern eine Insel aus Sechseck-Feldern, jedes Geschenk bringt einem Land Felder. Geschenke zählen auch für wartende Länder; nach jeder Runde ersetzt das erste der Warteliste das letzte. Mit Testknöpfen, Rangliste, Top-Spendern, Runden-Uhr, Siegerbild, Warteliste und Einstellungen. Helles Comic-Meer mit wehenden Flaggen. Auch: Länder-Duell, Flaggen-Kampf, Country Battle.">
+<meta name="claude:search" content="Ein Hochformat-Spiel für einen Livestream: Fünf Länder erobern eine Insel aus Sechseck-Feldern, jedes Geschenk bringt einem Land Felder. Geschenke zählen auch für wartende Länder; nach jeder Runde ersetzt das erste der Warteliste das letzte. Mit Preisliste der Geschenke, Testknöpfen, Rangliste, Top-Spendern, Runden-Uhr, Siegerbild, Warteliste und Einstellungen. Helles Comic-Meer mit wehenden Flaggen. Auch: Länder-Duell, Flaggen-Kampf, Country Battle.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
 <style>
@@ -25,7 +25,7 @@ button[aria-pressed=true]{background:var(--sun)}
 #gifts button{display:grid;justify-items:center;padding:5px 0;font-size:clamp(11px,2.9vmin,13px);line-height:1.15;min-height:56px}
 #gifts canvas{position:static;width:30px;height:30px}
 .row button{font-size:13px;line-height:1.1;padding:4px}
-.clean #ctl{display:none}.live #gifts,.live .t{display:none}.live .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.clean #ctl{display:none}#bar{position:absolute;inset:auto 3% 1%;display:none;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;color:#ffd23c;font-size:13px;line-height:1.2}.clean #bar{display:grid}.live #bar{display:none}.live #gifts,.live .t{display:none}.live .row{grid-template-columns:repeat(2,minmax(0,1fr))}
 dialog{border:0;border-radius:18px;padding:18px;width:min(94vw,480px);max-height:92dvh;overflow:auto;color:var(--ink);background:#fff}
 dialog::backdrop{background:#022f40cc}
 h2{font:400 28px/1.05 "Lilita One",Impact,sans-serif;margin:0 0 10px}
@@ -36,11 +36,13 @@ dialog p{font-size:14px;margin:8px 0}label{display:block;margin:6px 0}
 .q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-bottom:10px}.q small{grid-column:1/-1;font-size:14px;margin-bottom:-4px}.q.open select{border-color:#e0123f}
 #test{border-top:2px solid #cfe6ec;margin-top:12px;padding-top:8px}#test[hidden]{display:none}
 .end{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.end button{flex:1 1 40%}
-</style></head><body>
+#more{color:var(--ink)}
+</style></head><body class="clean">
 <div id="stage"><canvas id="c" aria-label="Insel, um die fünf Länder kämpfen"></canvas>
+<div id="bar"><span id="stat"></span><button id="more">Testknöpfe</button></div>
 <div id="ctl"><div id="gifts"></div>
 <div class="row"><button id="uni">Warteliste</button><button id="ten" class="t" aria-pressed="false">10 auf einmal</button><button id="sim" class="t" aria-pressed="true">Test-Zuschauer</button><button id="next">Runde beenden</button></div>
-<div class="row"><button id="pause" aria-pressed="false">Uhr anhalten</button><button id="set">Einstellen</button><button id="hide">Stream-Ansicht</button></div>
+<div class="row"><button id="pause" aria-pressed="false">Uhr anhalten</button><button id="set">Einstellen</button><button id="hide">Knöpfe weg</button></div>
 <p id="msg"></p></div></div>
 <dialog id="dlg"><h2>Länder und Geschenke</h2><div id="rows"></div>
 <label>Minuten pro Runde <input id="mins" type="number" min="1" max="30"></label>
@@ -95,7 +97,7 @@ const svgDraw=c=>(x,w,h)=>{const m=svgImg(c);if(!m.complete||!m.naturalWidth){x.
 const flag=(id,w,h)=>cache[id+'_'+w]??=mk(w,h,LAND[id][1]);
 const DN=new Intl.DisplayNames(['de'],{type:'region'});
 for(const c in SVG)if(!LAND[c]){const k=[...new Set(SVG[c].match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi)||['#fff'])].slice(0,3);LAND[c]=[DN.of(c.toUpperCase()),svgDraw(c),k,[]]}
-LAND.ae[0]='VAE';LAND.ba[0]='Bosnien';LAND.cd[0]='DR Kongo';LAND.cg[0]='Kongo';LAND.ps[0]='Palästina';LAND.gb[0]='Großbritannien';LAND.us[0]='USA';LAND.mm[0]='Myanmar';
+LAND.ae[0]='VAE';LAND.cf[0]='Zentralafrika';LAND.ba[0]='Bosnien';LAND.cd[0]='DR Kongo';LAND.cg[0]='Kongo';LAND.ps[0]='Palästina';LAND.gb[0]='Großbritannien';LAND.us[0]='USA';LAND.mm[0]='Myanmar';
 const CODES=Object.keys(LAND).sort((a,b)=>LAND[a][0].localeCompare(LAND[b][0],'de'));
 
 /* ---------- eigene Geschenk-Bilder ---------- */
@@ -119,12 +121,16 @@ const iconOf=n=>{n=norm(n);return /\bros/.test(n)?'rose':/tiktok/.test(n)?'note'
 let ic={};const icon=n=>{const k=iconOf(n);return ic[k]??=mk(200,200,x=>{x.scale(2,2);ICON[k](x)})};
 
 /* ---------- Einstellungen ---------- */
-const DEF={t:[{c:'de',gift:'Rose'},{c:'tr',gift:'TikTok'},{c:'it',gift:'Ice Cream Cone'},{c:'pl',gift:'GG'},{c:'sy',gift:'Love you'}],mins:10,snd:true,bonus:true,auto:true,user:'',key:''};
+const DEF={t:[{c:'de',gift:'Rose'},{c:'tr',gift:'TikTok'},{c:'it',gift:'Ice Cream Cone'},{c:'pl',gift:'GG'},{c:'sy',gift:'Love you'}],mins:10,snd:true,bonus:true,auto:true,price:{},user:'',key:''};
 const K=5,copy=o=>JSON.parse(JSON.stringify(o)),store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{}};
 let S=copy(DEF);{const o=load('insel3');if(o?.t?.length===K&&o.t.every(t=>LAND[t.c]))S={...S,...o}}
 let cfg=copy(S.t); /* gespeicherte Aufstellung; S.t ist die laufende */
 const save=()=>store('insel3',{...S,t:cfg}),saveT=()=>{cfg=copy(S.t);save()};
 const nm=i=>LAND[S.t[i].c][0];
+/* Preis eines Geschenks: Sobald es im Live ankommt, gilt der echte Münzwert aus TikTok. Vorher: belegte Preise, sonst "ca.". */
+const SURE={rose:1,tiktok:1,gg:1},ABOUT={'ice cream cone':1,'love you':1,'heart me':1,'thumbs up':1,'cake slice':1};
+const priceTxt=n=>{n=norm(n);const v=S.price[n]??SURE[n];return v?coinTxt(v):ABOUT[n]?'ca. '+coinTxt(ABOUT[n]):'Preis in TikTok'};
+const seePrice=(n,v)=>{n=norm(n);if(v>0&&S.price[n]!==v){S.price[n]=v;save()}};
 const ART={tr:'die ',ch:'die ',ua:'die ',us:'die ',nl:'die ',sk:'die ',mn:'die ',ae:'die ',ph:'die ',md:'die ',cd:'die ',do:'die ',cf:'die ',mv:'die ',bs:'die ',sc:'die ',km:'die ',ci:'die ',gm:'',iq:'den ',ir:'den ',lb:'den ',sd:'den ',ss:'den ',td:'den ',ye:'den ',sn:'den ',ne:'den ',va:'die '},fuer=c=>'für '+(ART[c]||'')+LAND[c][0];
 const COIN=1,CHAT=.01; /* 1 Münze = 1 Punkt, 1 Kommentar mit Land = 0,01 Punkte */
 /* Prozent: Der Rang folgt immer den Punkten. BASE und POW dämpfen nur, wie schnell die Prozente wachsen.
@@ -132,11 +138,11 @@ const COIN=1,CHAT=.01; /* 1 Münze = 1 Punkt, 1 Kommentar mit Land = 0,01 Punkte
 const BASE=15,POW=.75,shares=()=>{const w=pts.map(p=>(BASE+p)**POW),n=w.reduce((a,b)=>a+b);return w.map(x=>x/n)},pct=x=>(x*100).toFixed(1).replace('.',',')+' %';
 
 /* ---------- Insel ---------- */
-const R=28,CX0=645,CY=858,SQ=.82,tiles=[],near=new Map;
-for(let r=-10;r<=10;r++)for(let q=-10;q<=10;q++){const x=(q+(r&1?.5:0))*R*1.732,y=r*R*1.5*SQ,a=Math.atan2(y/188,x/350),d=Math.hypot(x/350,y/188);
+const R=33,CX0=575,CY=940,SQ=.82,tiles=[],near=new Map;
+for(let r=-10;r<=10;r++)for(let q=-10;q<=10;q++){const x=(q+(r&1?.5:0))*R*1.732,y=r*R*1.5*SQ,a=Math.atan2(y/222,x/412),d=Math.hypot(x/412,y/222);
  if(d<1+.09*Math.sin(a*3+1)+.06*Math.sin(a*7)){near.set(q+','+r,tiles.length);tiles.push({x:CX0+x,y:CY+y,q,r,o:0,f:9})}}
 tiles.forEach(t=>{const o=t.r&1;t.n=[[1,0],[o?1:0,1],[o?0:-1,1],[-1,0],[o?0:-1,-1],[o?1:0,-1]].map(([a,b])=>near.get((t.q+a)+','+(t.r+b))??-1)});
-const N=tiles.length,CAP=[[-225,-53],[0,-92],[225,-53],[-122,92],[122,92]].map(([a,b])=>[CX0+a,CY+b]),FLOOR=6;
+const N=tiles.length,CAP=[[-265,-62],[0,-108],[265,-62],[-144,108],[144,108]].map(([a,b])=>[CX0+a,CY+b]),FLOOR=6;
 const hex=(p,x,y,r=R)=>{for(let i=0;i<6;i++){const a=(i*60-30)*Math.PI/180;p[i?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a)*SQ)}p.closePath()};
 const Z=()=>Array(K).fill(0);
 let pts,sup,fav=new Map,lead,phase,left,round=0,wins={},bank=[],paused=false,cen=CAP.map(c=>[...c]),wt=Z(),paths=[];
@@ -214,13 +220,13 @@ function cloth(img,x,y,w,h,amp){const n=60,s=w/n,off=u=>amp*Math.sin(u*9-T*3.4)*
  g.fillStyle='#06303f';g.beginPath();for(let i=0;i<=n;i++)g.lineTo(x+i*s,y+off(i/n)-9);for(let i=n;i>=0;i--)g.lineTo(x+i*s,y+h+off(i/n)+16);g.closePath();g.lineJoin='round';g.lineWidth=14;g.strokeStyle='#06303f';g.stroke();g.fill();
  const x2=wave.getContext('2d');x2.clearRect(0,0,BW,260);for(let i=0;i<BW/5;i++){const u=i*5/BW,o=20+off(u),c=Math.cos(u*9-T*3.4);x2.drawImage(img,i*5,0,5,img.height,i*5,o,5,h);x2.fillStyle=c>0?`rgba(0,0,0,${c*.2})`:`rgba(255,255,255,${-c*.24})`;x2.fillRect(i*5,o,5,h)}g.drawImage(wave,x,y-20)}
 const wave=mk(BW,260,()=>{});
-const blank=mk(BW,240,(x,w,h)=>{x.fillStyle='#ff5a3c';x.fillRect(0,0,w,h)});
+const blank=mk(BW,170,(x,w,h)=>{x.fillStyle='#ff5a3c';x.fillRect(0,0,w,h)});
 function boat(x,y,s,d){g.save();g.translate(x,y+Math.sin(T*1.6+x)*6);g.rotate(Math.sin(T*1.2+x)*.04);g.scale(s*d,s);g.fillStyle='#ffffff55';g.beginPath();g.ellipse(0,44,105,12,0,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(6,-110);g.quadraticCurveTo(80,-50,64,6);g.lineTo(6,6);g.fill();g.fillStyle='#ffd23c';g.beginPath();g.moveTo(-6,-90);g.quadraticCurveTo(-50,-40,-56,6);g.lineTo(-6,6);g.fill();g.fillStyle='#7a2d12';g.fillRect(-4,-118,8,130);g.beginPath();g.moveTo(-84,10);g.lineTo(84,10);g.quadraticCurveTo(66,48,40,48);g.lineTo(-44,48);g.quadraticCurveTo(-74,44,-84,10);g.fill();g.fillStyle='#b9501f';g.fillRect(-80,10,160,10);g.restore()}
-const CX=i=>31+i*206,CARD=1085;
+const CX=i=>31+i*206,CARD=1196;
 function draw(){
  g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.drawImage(bg,0,0);
  g.strokeStyle='#ffffff30';g.lineWidth=6;g.lineCap='round';for(let i=0;i<30;i++){const y=560+i*46,x=((i*373+T*(12+i%5*5))%1240)-80;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+22,y-13,x+44,y);g.quadraticCurveTo(x+66,y-13,x+88,y);g.stroke()}
- boat(190+Math.sin(T*.05)*60,1500,1.25,1);boat(850-Math.sin(T*.04)*70,1720,1.6,-1);
+ boat(100+Math.sin(T*.05)*20,1130,.7,1);boat(985-Math.sin(T*.04)*25,680,.55,-1);
  g.save();if(shake>.3)g.translate(rnd(-shake,shake),rnd(-shake,shake));
  const s=1+Math.sin(T*1.5)*.012;g.save();g.translate(CX0,CY+22);g.scale(1.045*s,1.06*s);g.translate(-CX0,-CY-22);g.fillStyle='#ffffff66';g.fill(shore);g.restore();
  g.fillStyle='#ffe7a6';g.fill(shore);g.save();g.translate(0,30);g.fillStyle='#8a4a1f';g.fill(base);g.translate(0,-14);g.fillStyle='#c2752f';g.fill(base);g.restore();
@@ -229,15 +235,15 @@ function draw(){
  g.strokeStyle='#00000030';g.lineWidth=2.5;g.stroke(base);
  g.lineCap='round';g.strokeStyle='#06303f';g.lineWidth=15;g.stroke(paths.edge);g.strokeStyle='#fff';g.lineWidth=8;g.stroke(paths.edge);
  for(const t of tiles)if(t.f<.6&&t.f>0){const u=t.f/.6,up=Math.sin(u*Math.PI)*26;g.beginPath();hex(g,t.x,t.y-up,R*(1+.15*(1-u)));g.fillStyle=`rgba(255,255,255,${1-u})`;g.fill();g.lineWidth=4;g.strokeStyle=`rgba(255,210,60,${1-u})`;g.stroke()}
- for(let i=0;i<K;i++){const[x,y]=cen[i],z=40+paths[i].n*.45;if(i===lead)crown(x,y-z*.95-6,.62,T);txt(pct(shares()[i]),x,y+z*.36,z,'#fff',200)}
+ for(let i=0;i<K;i++){const[x,y]=cen[i],z=48+paths[i].n*.5;if(i===lead)crown(x,y-z*.95-6,.62,T);txt(pct(shares()[i]),x,y+z*.36,z,'#fff',200)}
  for(const r of rings){const u=r.t/.6;g.strokeStyle=`rgba(255,255,255,${1-u})`;g.lineWidth=20*(1-u)+2;g.beginPath();g.ellipse(r.x,r.y,190*u,155*u,0,0,TAU);g.stroke()}
  g.restore();
  /* Banner des führenden Landes */
- const pu=take&&!calm?1+.1*Math.max(0,1-take.t/.45):1;g.save();g.translate(BX,310);g.scale(pu,pu);g.translate(-BX,-310);
- cloth(lead<0?blank:flag(S.t[lead].c,BW,240),BX-BW/2,195,BW,220,11);
- if(lead<0){txt('Wer erobert',BX,300,92,'#fff',580);txt('die Insel?',BX,390,80,'#ffd23c')}
- else{txt(nm(lead).toUpperCase(),BX,318,118,'#fff',590,24);
-  txt(phase==='end'&&lead>=0?'gewinnt Runde '+round+'!':take&&!take.first?'übernimmt die Insel!':'ist die Nummer 1',BX,390,56,'#ffd23c',580,15);crown(BX,168,.95,T)}
+ const pu=take&&!calm?1+.06*Math.max(0,1-take.t/.45):1;g.save();g.translate(BX,310);g.scale(pu,pu);g.translate(-BX,-310);
+ /* Name über der Flagge, damit die Flagge ganz zu sehen ist */
+ cloth(lead<0?blank:flag(S.t[lead].c,BW,170),BX-BW/2,264,BW,164,9);
+ if(lead<0){txt('Wer erobert',BX,236,92,'#fff',600);txt('die Insel?',BX,374,88,'#ffd23c')}
+ else{crown(BX,142,.72,T);txt(nm(lead).toUpperCase(),BX,238,100,'#fff',610,20)}
  g.restore();
  /* Links: Rangliste dieser Runde, darunter die wartenden Länder */
  const Q=queue(),sh=shares();g.fillStyle='#06303f';g.beginPath();g.roundRect(22,186,374,300,30);g.fill();txt('Rangliste',209,234,44,'#ffd23c',340,0);
@@ -248,22 +254,24 @@ function draw(){
  txt(Q.length>3?`und ${Q.length-3} weitere. Dein Land`:'Schreib dein Land in den Chat,',209,710,29,'#7be3ee',340,0);txt(Q.length>3?'in den Chat, dann Geschenk':'dann zählt dein Geschenk dafür',209,742,29,'#7be3ee',340,0);
  /* Top-Spender dieser Runde, in Münzen */
  const top=[...don].sort((a,b)=>b[1]-a[1]).slice(0,3);if(top.length&&phase==='run'){g.fillStyle='#06303f';g.beginPath();g.roundRect(412,532,646,62,31);g.fill();txt('Top-Spender',436,575,30,'#7be3ee',170,0,'left');top.forEach(([n,v],k)=>{const x=618+k*146;txt(`${k+1}. ${short(n)}`,x,559,25,k?'#fff':'#ffd23c',138,0,'left');txt(coinTxt(v),x,585,23,k?'#fff':'#ffd23c',138,0,'left')})}
- /* Uhr */
- const hot=phase==='run'&&left<=30,m=Math.floor(Math.ceil(left)/60),sec=Math.ceil(left)%60;g.fillStyle=hot?'#e0123f':'#06303f';g.beginPath();g.roundRect(BX-200,452,400,66,33);g.fill();
- txt(phase==='end'?(paused?'Kurze Pause':S.auto?'Weiter in 0:'+String(Math.ceil(brk)).padStart(2,'0'):'Runde vorbei'):paused?'Kurze Pause':(hot?'Endspurt  ':'Runde '+round+'   ')+m+':'+String(sec).padStart(2,'0'),BX,500,42,'#fff',370,0);
+ /* Zeile unter der Flagge: links der Satz, rechts die Uhr */
+ if(lead>=0)txt(phase==='end'?'gewinnt Runde '+round+'!':take&&!take.first?'übernimmt die Insel!':'ist die Nummer 1',600,500,46,'#ffd23c',350,11);
+ const hot=phase==='run'&&left<=30,m=Math.floor(Math.ceil(left)/60),sec=Math.ceil(left)%60;g.fillStyle=hot?'#e0123f':'#06303f';g.beginPath();g.roundRect(lead<0?BX-140:790,454,lead<0?280:268,62,31);g.fill();
+ txt(phase==='end'?(paused?'Kurze Pause':S.auto?'Weiter in 0:'+String(Math.ceil(brk)).padStart(2,'0'):'Runde vorbei'):paused?'Kurze Pause':(hot?'Endspurt  ':'Runde '+round+'   ')+m+':'+String(sec).padStart(2,'0'),lead<0?BX:924,499,38,'#fff',244,0);
  /* Karten: Geschenk = Land */
  const wob=phase==='run'&&Q[0]?.coins>=1?lastPlace():-1;
- for(let i=0;i<K;i++){const x=CX(i),L=i===lead&&phase==='run',y=CARD-(L?14:0),t=S.t[i],neu=phase==='end'&&sum?.in===t.c;g.fillStyle=i===wob?'#e0123f':'#06303f';g.beginPath();g.roundRect(x-6,y-6,206,206,28);g.fill();g.save();g.beginPath();g.roundRect(x,y,194,194,22);g.clip();g.fillStyle=L||neu?'#ffd23c':'#fff';g.fillRect(x,y,194,194);g.drawImage(flag(t.c,480,320),0,40,480,240,x,y,194,97);g.restore();
+ for(let i=0;i<K;i++){const x=CX(i),L=i===lead&&phase==='run',y=CARD-(L?14:0),t=S.t[i],neu=phase==='end'&&sum?.in===t.c;g.fillStyle=i===wob?'#e0123f':'#06303f';g.beginPath();g.roundRect(x-6,y-6,206,220,28);g.fill();g.save();g.beginPath();g.roundRect(x,y,194,208,22);g.clip();g.fillStyle=L||neu?'#ffd23c':'#fff';g.fillRect(x,y,194,208);g.drawImage(flag(t.c,480,320),0,40,480,240,x,y,194,97);g.restore();
   const b=1+(calm?0:.05*Math.sin(T*3+i*1.6));g.fillStyle='#fff';g.strokeStyle='#06303f';g.lineWidth=6;g.beginPath();g.arc(x+97,y+50,52,0,TAU);g.fill();g.stroke();g.drawImage(pic(i)||icon(t.gift),x+97-39*b,y+50-39*b,78*b,78*b);
-  txt(nm(i),x+97,y+140,36,'#06303f',182,0);txt(t.gift,x+97,y+178,32,'#a3123a',182,0);
+  txt(nm(i),x+97,y+138,34,'#06303f',182,0);txt(t.gift,x+97,y+170,28,'#06303f',182,0);txt(priceTxt(t.gift),x+97,y+201,30,'#a3123a',182,0);
   if(i===wob||neu){g.fillStyle=neu?'#0a7d43':'#e0123f';g.beginPath();g.roundRect(x+22,y-36,150,46,23);g.fill();txt(neu?'Neu':'Letzter',x+97,y-1,34,'#fff',140,0)}}
+ const clean=document.body.classList.contains('clean'),NY=clean?1462:1125;
  /* Meldungszeile: wer zuletzt für welches Land geschenkt hat */
- const ob=openBid(),pop=news&&!calm?1+.06*Math.max(0,1-news.t/.3):1;g.save();g.translate(540,1342);g.scale(pop,pop);g.translate(-540,-1342);g.fillStyle=ob?'#e0123f':'#06303f';g.beginPath();g.roundRect(25,1298,1030,88,44);g.fill();
+ const ob=openBid(),pop=news&&!calm?1+.06*Math.max(0,1-news.t/.3):1;g.save();g.translate(540,NY);g.scale(pop,pop);g.translate(-540,-1342);g.fillStyle=ob?'#e0123f':'#06303f';g.beginPath();g.roundRect(25,1298,1030,88,44);g.fill();
  if(ob)txt(`${short(ob.who)}: Schreib dein Land in den Chat!`,540,1357,46,'#fff',960,0);
  else if(news){g.drawImage(flag(news.c,480,320),58,1314,84,56);txt(`${short(news.who)} ${news.who==='Du'?'hast':'hat'} ${coinTxt(news.coins)} ${fuer(news.c)} gespendet`,590,1357,44,'#fff',870,0)}
  else txt('Welches Land holt sich die Insel?',540,1357,46,'#fff',960,0);
  g.restore();
- for(const s of shots)if(s.t>0){const u=s.t/.62,e=u*u*(3-2*u),x0=s.q||s.bonus?540:CX(s.i)+97,y0=s.q||s.bonus?1340:CARD+40;s.to??=[cen[s.i][0]+rnd(-50,50),cen[s.i][1]+rnd(-30,30)];const at=k=>[x0+(s.to[0]-x0)*k+Math.sin(k*Math.PI)*s.a*150,y0+(s.to[1]-y0)*k-Math.sin(k*Math.PI)*230];
+ for(const s of shots)if(s.t>0){const u=s.t/.62,e=u*u*(3-2*u),x0=s.q||s.bonus?540:CX(s.i)+97,y0=s.q||s.bonus?1450:CARD+40;s.to??=[cen[s.i][0]+rnd(-50,50),cen[s.i][1]+rnd(-30,30)];const at=k=>[x0+(s.to[0]-x0)*k+Math.sin(k*Math.PI)*s.a*150,y0+(s.to[1]-y0)*k-Math.sin(k*Math.PI)*230];
   for(let k=5;k;k--){const[a,b]=at(Math.max(0,e-k*.045));g.fillStyle=`rgba(255,240,170,${.5-k*.08})`;g.beginPath();g.arc(a,b,(30-k*4)*s.m,0,TAU);g.fill()}
   const[a,b]=at(e),z=(90+Math.sin(u*Math.PI)*70)*s.m;g.save();g.translate(a,b);g.rotate(s.a*u*3);if(s.bonus){g.fillStyle='#ffd23c';g.strokeStyle='#06303f';g.lineWidth=8;g.beginPath();for(let k=0;k<10;k++){const q=k%2?z*.25:z*.55,h=k*TAU/10-TAU/4;g.lineTo(q*Math.cos(h),q*Math.sin(h))}g.closePath();g.stroke();g.fill()}else if(s.gift)g.drawImage((s.i>=0&&norm(S.t[s.i].gift)===norm(s.gift)&&pic(s.i))||icon(s.gift),-z/2,-z/2,z,z);else g.drawImage(flag(S.t[s.i].c,480,320),-z*.75,-z/2,z*1.5,z);g.restore()}
  for(const b of bits){g.save();g.translate(b.x,b.y);g.rotate(b.r+b.t*7);g.globalAlpha=clamp((b.l-b.t)*3,0,1);g.fillStyle=b.c;g.fillRect(-b.s/2,-b.s/3,b.s,b.s*.66);g.restore()}
@@ -273,8 +281,11 @@ function draw(){
   sum.top.forEach(([n,p],k)=>{const y=678+k*56;txt(short(n),190,y,46,'#fff',430,0,'left');txt(fmt(p)+' Punkte',890,y,42,'#fff',280,0,'right')});
   txt('Siege: '+S.t.filter(t=>wins[t.c]).map(t=>nm(act(t.c))+' '+wins[t.c]).join('   '),540,848,36,'#7be3ee',760,0);
   if(sum.in){const p=(c,x,l,k)=>{g.drawImage(flag(c,480,320),x-78,878,156,104);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(x-78,878,156,104);txt(LAND[c][0]+' '+l,x,1024,40,k,360,0)};p(sum.out,310,'raus','#ff9ab0');p(sum.in,770,'rein','#ffd23c');g.strokeStyle='#fff';g.lineWidth=12;g.lineCap='round';g.beginPath();g.moveTo(490,930);g.lineTo(590,930);g.moveTo(562,904);g.lineTo(592,930);g.lineTo(562,956);g.stroke()}g.restore()}
- if(qual&&qual.t<2.6&&phase==='run'&&Q[0]?.c===qual.c){const u=qual.t,k=calm?1:clamp(u*5,0,1),y=1000;g.save();g.globalAlpha=clamp((2.6-u)*4,0,1);g.translate(540,y);g.scale(.7+.3*k,.7+.3*k);g.translate(-540,-y);g.fillStyle='#06303f';g.strokeStyle='#ffd23c';g.lineWidth=8;g.beginPath();g.roundRect(110,935,860,112,40);g.fill();g.stroke();g.drawImage(flag(qual.c,480,320),140,957,102,68);txt(LAND[qual.c][0]+' führt die Warteliste an!',600,1010,50,'#ffd23c',690,0);g.restore()}
- if(!live&&document.body.classList.contains('clean')){txt(everLive?'Nicht verbunden':'TEST, keine echten Geschenke',540,1560,44,'#ffd23c',900,10)}
+ if(clean&&qual&&qual.t<2.6&&phase==='run'&&Q[0]?.c===qual.c){const u=qual.t,k=calm?1:clamp(u*5,0,1),y=1000;g.save();g.translate(0,112);g.globalAlpha=clamp((2.6-u)*4,0,1);g.translate(540,y);g.scale(.7+.3*k,.7+.3*k);g.translate(-540,-y);g.fillStyle='#06303f';g.strokeStyle='#ffd23c';g.lineWidth=8;g.beginPath();g.roundRect(110,935,860,112,40);g.fill();g.stroke();g.drawImage(flag(qual.c,480,320),140,957,102,68);txt(LAND[qual.c][0]+' führt die Warteliste an!',600,1010,50,'#ffd23c',690,0);g.restore()}
+ /* Preisliste: steht dort, wo im Test die Knöpfe sind, und folgt jedem Länderwechsel */
+ if(clean){g.fillStyle='#06303f';g.beginPath();g.roundRect(25,1518,1030,252,30);g.fill();
+  S.t.forEach((t,i)=>{const y=1526+i*47,neu=phase==='end'&&sum?.in===t.c,f=neu?'#06303f':'#fff';g.fillStyle=neu?'#ffd23c':i%2?'#06303f':'#0d4a5f';g.beginPath();g.roundRect(34,y,1012,45,12);g.fill();g.drawImage(pic(i)||icon(t.gift),50,y+2,41,41);txt(t.gift,106,y+35,34,f,300,0,'left');txt(priceTxt(t.gift),430,y+35,34,neu?f:'#ffd23c',235,0,'left');g.drawImage(flag(t.c,480,320),690,y+5,53,35);txt(nm(i),758,y+35,34,f,280,0,'left')})}
+ if(!live&&everLive&&clean)txt('Nicht verbunden',540,1850,44,'#ffd23c',900,10);
 }
 const imgs={};function pic(i){const u=S.t[i].img;if(!u)return;const m=imgs[u]??=Object.assign(new Image,{src:u});return m.complete&&m.naturalWidth?m:null}
 function size(){const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.min(1080,Math.round(r.width*d));cv.height=Math.round(cv.width*16/9)}
@@ -292,7 +303,7 @@ const giftFor=(i,n,coins,who,gift)=>{tell(who,S.t[i].c,n*coins);support(i,n*coin
 let ws,wantWs=false,learn=-1;const seen=new Set,streak=new Map;
 function onEvent(m){const d=m.data||{},who=d.nickname||d.uniqueId||'Gast',uid=String(d.userId||d.uniqueId||who);
  if(d.msgId){if(seen.has(d.msgId))return;seen.add(d.msgId);if(seen.size>5000)seen.delete(seen.values().next().value)}
- if(m.event==='gift'){const name=d.giftName||d.extendedGiftInfo?.name||'Geschenk',rep=Math.max(1,+d.repeatCount||1);let n=rep;
+ if(m.event==='gift'){const name=d.giftName||d.extendedGiftInfo?.name||'Geschenk';seePrice(name,+d.diamondCount);{const t=S.t.find(t=>t.id!=null&&String(t.id)===String(d.giftId));if(t)seePrice(t.gift,+d.diamondCount)}const rep=Math.max(1,+d.repeatCount||1);let n=rep;
   if(+d.giftType===1){const k=uid+'|'+(d.giftId||name)+'|'+(d.groupId||''),p=streak.get(k)||0;n=rep>=p?rep-p:rep;const end=d.repeatEnd===true||d.repeatEnd===1||d.repeatEnd==='true';if(end&&!d.groupId)streak.delete(k);else streak.set(k,rep);if(streak.size>5000)streak.delete(streak.keys().next().value)}
   if(learn>=0){const t=S.t[learn];t.gift=String(name);t.id=d.giftId;t.img=/^https:/.test(d.giftPictureUrl||'')?d.giftPictureUrl:'';S.t.forEach((o,j)=>{if(j!==learn&&o.id===t.id)delete o.id});learn=-1;saveT();rows();buttons()}
   if(n<1)return;const coins=n*Math.max(1,+d.diamondCount||1);
@@ -321,7 +332,7 @@ function euler(x){const d=x.data||{},u=d.user||{},b={msgId:d.common?.msgId,userI
 let everLive=false;
 function status(){const src=S.user&&S.key?'TikTok':'TikFinity auf diesem PC';
  $('msg').textContent=live?'Live verbunden. Geschenke zählen von allein.':why||(everLive?'Verbindung verloren. Ich versuche es weiter.':'TEST: Im echten Live kommen Geschenke von allein.');
- $('test').hidden=everLive;$('sim').setAttribute('aria-pressed',sim);$('net').hidden=!CAN;
+ $('stat').textContent=$('msg').textContent;$('test').hidden=everLive;$('sim').setAttribute('aria-pressed',sim);$('net').hidden=!CAN;
  $('info').textContent=!CAN?'Das hier ist die Vorschau zum Testen. Echte Geschenke kommen hier nicht an.':live?'Verbunden. „Lernen“ antippen und dann das Geschenk im Live schicken lassen.':why||(wantWs?'Suche '+src+' …':'Noch nicht verbunden.');$('con').style.display=CAN?'':'none'}
 
 /* ---------- Bedienung ---------- */
@@ -345,7 +356,8 @@ $('pause').onclick=()=>{paused=!paused;tog('pause',paused)};
 $('uni').onclick=()=>{rowsQ();$('qd').showModal()};$('qok').onclick=()=>$('qd').close();
 $('tu').onclick=()=>testBid(10);$('tr').onclick=()=>testBid(1);for(const k of CODES)$('tc').add(new Option(LAND[k][0],k,false,k==='ma'));
 $('bon').onchange=()=>{S.bonus=$('bon').checked;save()};
-$('reset').onclick=()=>{const b=$('reset');if(!b.dataset.a){b.dataset.a=1;b.textContent='Wirklich alles löschen?';return}delete b.dataset.a;b.textContent='Alles auf Anfang';S={...copy(DEF),snd:S.snd,user:S.user,key:S.key};saveT();G=[];wins={};bank=[];fav.clear();link.clear();round=0;lastTop=qual=news=null;newRound();buttons();rowsQ();$('dlg').close()};
+$('reset').onclick=()=>{const b=$('reset');if(!b.dataset.a){b.dataset.a=1;b.textContent='Wirklich alles löschen?';return}delete b.dataset.a;b.textContent='Alles auf Anfang';S={...copy(DEF),snd:S.snd,price:S.price,user:S.user,key:S.key};saveT();G=[];wins={};bank=[];fav.clear();link.clear();round=0;lastTop=qual=news=null;newRound();buttons();rowsQ();$('dlg').close()};
+$('more').onclick=()=>document.body.classList.remove('clean');
 $('hide').onclick=()=>document.body.classList.add('clean');
 $('c').onclick=()=>document.body.classList.remove('clean');
 $('set').onclick=()=>{rows();$('mins').value=S.mins;$('bon').checked=S.bonus;$('auto').checked=S.auto;$('user').value=S.user;$('key').value=S.key;$('snd').checked=S.snd;status();$('dlg').showModal()};
@@ -359,6 +371,6 @@ buttons();status();size();new ResizeObserver(size).observe($('stage'));
 document.fonts?.load('40px "Lilita One"').then(()=>{ic={};buttons()});
 if(LOCAL||(CAN&&S.user&&S.key))connect(),status();
 requestAnimationFrame(n=>{last=n;loop(n)});
-if(LOCAL)window.__t={get s(){return{pts:[...pts],lead,phase,live,bank:bank.length,n:paths.map(p=>p.n),N,gift:S.t.map(t=>t.gift),land:S.t.map(t=>t.c).join(),q:queue().map(q=>q.c+q.coins).join(' '),open:G.filter(e=>!e.c).length,sum,wins,news,mins:S.mins,sh:shares(),don:[...don],brk,cls:document.body.className}},euler,brk:x=>brk=x,quiet:x=>quiet=x,end:endRound,next:()=>newRound(),names:countries};
+if(LOCAL)window.__t={get s(){return{pts:[...pts],lead,phase,live,bank:bank.length,n:paths.map(p=>p.n),N,gift:S.t.map(t=>t.gift),land:S.t.map(t=>t.c).join(),q:queue().map(q=>q.c+q.coins).join(' '),open:G.filter(e=>!e.c).length,sum,wins,news,price:S.t.map(t=>priceTxt(t.gift)),mins:S.mins,sh:shares(),don:[...don],brk,cls:document.body.className}},euler,brk:x=>brk=x,land:(i,c)=>S.t[i].c=c,quiet:x=>quiet=x,end:endRound,next:()=>newRound(),names:countries};
 }
 </script></body></html>
