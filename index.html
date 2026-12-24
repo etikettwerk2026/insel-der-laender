@@ -277,7 +277,7 @@ function rival(){if(lead<0)return null;const i=S.t.map((t,i)=>i).filter(i=>i!==l
 function draw(){
  g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.drawImage(bg,0,0);
  g.strokeStyle='#ffffff30';g.lineWidth=6;g.lineCap='round';for(let i=0;i<30;i++){const y=560+i*46,x=((i*373+T*(12+i%5*5))%1240)-80;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+22,y-13,x+44,y);g.quadraticCurveTo(x+66,y-13,x+88,y);g.stroke()}
- boat(105+Math.sin(T*.05)*20,890,.55,1);boat(985-Math.sin(T*.04)*25,515,.5,-1);boat(270+Math.sin(T*.03)*60,1290,1,1);boat(800-Math.sin(T*.035)*60,1440,1.2,-1);
+ boat(105+Math.sin(T*.05)*20,890,.55,1);boat(985-Math.sin(T*.04)*25,515,.5,-1);boat(270+Math.sin(T*.03)*60,1290,1,1);boat(800-Math.sin(T*.035)*60,1530,1.1,-1);
  g.save();if(shake>.3)g.translate(rnd(-shake,shake),rnd(-shake,shake));
  const s=1+Math.sin(T*1.5)*.012;g.save();g.translate(CX0,CY+22);g.scale(1.045*s,1.06*s);g.translate(-CX0,-CY-22);g.fillStyle='#ffffff66';g.fill(shore);g.restore();
  g.fillStyle='#ffe7a6';g.fill(shore);g.save();g.translate(0,30);g.fillStyle='#8a4a1f';g.fill(base);g.translate(0,-14);g.fillStyle='#c2752f';g.fill(base);g.restore();
@@ -319,6 +319,9 @@ function draw(){
  else if(news&&news.t<9)V[1]();
  else V[Math.floor(T/6)%V.length]();
  g.restore();
+ /* Rechts unter der Insel: welches Geschenk zu welchem Land gehört. Links bleibt frei für den Chat. Folgt jedem Länderwechsel. */
+ if(vis>1350&&document.body.classList.contains('clean')){box(584,1028,474,312,28);
+  S.t.forEach((t,i)=>{const y=1036+i*59.5,neu=phase==='end'&&sum?.in===t.c,f=neu?'#06303f':'#fff';g.fillStyle=neu?'#ffd23c':'#0d4a5f';g.beginPath();g.roundRect(592,y,458,56,16);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(624,y+28,25,0,TAU);g.fill();g.drawImage(pic(i)||icon(t.gift),604,y+8,40,40);txt(t.gift,658,y+41,36,neu?f:'#ffd23c',142,0,'left');g.drawImage(flag(t.c,480,320),808,y+11,51,34);txt(LAND[t.c][0],868,y+41,36,f,176,0,'left')})}
  for(const s of shots)if(s.t>0){const u=s.t/.62,e=u*u*(3-2*u),x0=s.q||s.bonus?540:160+s.i*190,y0=1120;s.to??=[cen[s.i][0]+rnd(-50,50),cen[s.i][1]+rnd(-30,30)];const at=k=>[x0+(s.to[0]-x0)*k+Math.sin(k*Math.PI)*s.a*150,y0+(s.to[1]-y0)*k-Math.sin(k*Math.PI)*230];
   for(let k=5;k;k--){const[a,b]=at(Math.max(0,e-k*.045));g.fillStyle=`rgba(255,240,170,${.5-k*.08})`;g.beginPath();g.arc(a,b,(30-k*4)*s.m,0,TAU);g.fill()}
   const[a,b]=at(e),z=(90+Math.sin(u*Math.PI)*70)*s.m;g.save();g.translate(a,b);g.rotate(s.a*u*3);if(s.bonus){g.fillStyle='#ffd23c';g.strokeStyle='#06303f';g.lineWidth=8;g.beginPath();for(let k=0;k<10;k++){const q=k%2?z*.25:z*.55,h=k*TAU/10-TAU/4;g.lineTo(q*Math.cos(h),q*Math.sin(h))}g.closePath();g.stroke();g.fill()}else if(s.gift)g.drawImage((s.i>=0&&norm(S.t[s.i].gift)===norm(s.gift)&&pic(s.i))||icon(s.gift),-z/2,-z/2,z,z);else g.drawImage(flag(S.t[s.i].c,480,320),-z*.75,-z/2,z*1.5,z);g.restore()}
@@ -332,8 +335,8 @@ function draw(){
   const ask=asks();if(!ask.length&&qual&&qual.t<2.6&&phase==='run'&&Q[0]?.c===qual.c){const u=qual.t,k=calm?1:clamp(u*5,0,1),y=1000;g.save();g.translate(0,-310);g.globalAlpha=clamp((2.6-u)*4,0,1);g.translate(540,y);g.scale(.7+.3*k,.7+.3*k);g.translate(-540,-y);g.fillStyle='#06303f';g.strokeStyle='#ffd23c';g.lineWidth=8;g.beginPath();g.roundRect(110,935,860,112,40);g.fill();g.stroke();g.drawImage(flag(qual.c,480,320),140,957,102,68);txt(LAND[qual.c][0]+' führt die Warteliste an!',600,1010,50,'#ffd23c',690,0);g.restore()}
   if(fests[0])cheers(fests[0]);else if(ask.length)question(ask[Math.floor(T/5)%ask.length],575);
   /* Nur für den Host, liegt beim Zuschauer unter dem Chat */
- if(everLive&&!live)txt(why||'Verbinde mit TikTok …',540,1072,40,'#ffd23c',980,9);
- else if(live&&muted())txt('Für Ton einmal antippen',540,1072,40,'#fff',900,9);
+ if(everLive&&!live)txt(why||'Verbinde mit TikTok …',540,1400,40,'#ffd23c',980,9);
+ else if(live&&muted())txt('Für Ton einmal antippen',540,1400,40,'#fff',900,9);
 }
 /* Große Frage, wenn ein großes Geschenk noch kein Land hat */
 function question(e,y){const k=calm?0:.5+.5*Math.sin(T*6);g.fillStyle='#e0123f';g.strokeStyle=k>.5?'#ffd23c':'#fff';g.lineWidth=12;g.beginPath();g.roundRect(40,y,1000,212,40);g.fill();g.stroke();g.drawImage(photo(e.img)||icon(e.gift),62,y+31,150,150);
@@ -352,12 +355,13 @@ function cheers(e){const o=calm?1:clamp(e.t*6,0,1),z=clamp((FT[e.k]-e.t)*4,0,1),
 const imgs={};const pic=i=>photo(S.t[i].img);function photo(u){if(!u)return;const m=imgs[u]??=Object.assign(new Image,{src:u});return m.complete&&m.naturalWidth?m:null}
 /* Volle Breite. iPad: unten weniger Meer. iPhone (hoch): Das Spiel rutscht um y0 nach unten, weil beim Zuschauer oben Profil und Rangliste von TikTok liegen.
    Gemessen am Zuschauer-Handy: frei sind etwa 15 bis 64 Prozent der Bildhöhe. */
+let vis=H;
 function size(){
  /* Vom Home-Bildschirm meldet iOS die Höhe ohne Uhrzeile, unten bliebe sonst ein Streifen frei. Darum gilt dort die echte Bildschirmhöhe. */
  const lo=Math.min(screen.width,screen.height),hi=Math.max(screen.width,screen.height),up=innerHeight>innerWidth,full=HOME&&Math.abs(innerWidth-(up?lo:hi))<2?Math.max(innerHeight,up?hi:lo):innerHeight;
  if(HOME)document.documentElement.style.height=document.body.style.height=full+'px';
  const box=$('stage'),vw=innerWidth,cs=getComputedStyle(document.body),vh=document.body.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),u=Math.max(W*vh/vw,1085,everLive?0:1030*vh/(vh-56)),q=Math.min(vw/W,vh/u),a=u/W,y0=clamp((a-1.5)/.25,0,1)*(.125+clamp((a-1.78)/.3,0,1)*.033)*u;
- box.style.width=W*q+'px';box.style.height=u*q+'px';cv.style.top=y0*q+'px';const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.min(1080,Math.round(r.width*d));cv.height=Math.round(cv.width*16/9);
+ box.style.width=W*q+'px';box.style.height=u*q+'px';cv.style.top=y0*q+'px';vis=u-y0;const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.min(1080,Math.round(r.width*d));cv.height=Math.round(cv.width*16/9);
  /* Himmel und Meer hinter dem Spiel, damit die Seiten auf breiten Bildschirmen nicht abgeschnitten sind */
  const k=$('sky'),w=innerWidth,h=full,z=r.width/W;k.width=Math.round(w*d);k.height=Math.round(h*d);k.style.width=w+'px';k.style.height=h+'px';const x=k.getContext('2d');x.setTransform(z*d,0,0,z*d,r.left*d,(r.top+y0*z)*d);paintSky(x,-r.left/z,(w-r.left)/z)}
 /* Vollbild blendet auch Uhrzeit und Akku aus. Das Kreuz von Safari auf dem iPad verschwindet nach 4 Sekunden, aber nur solange ein Video mit Ton läuft.
