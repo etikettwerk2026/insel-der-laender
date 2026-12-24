@@ -21,11 +21,11 @@ button[aria-pressed=true]{background:var(--sun)}
 #ctl{position:absolute;inset:auto 3% 1%;display:grid;gap:7px}
 #ctl p{margin:0;color:#ffd23c;text-align:center;font-size:14px;line-height:1.25}
 #gifts,.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.row{grid-template-columns:repeat(4,minmax(0,1fr))}.row+.row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row{grid-template-columns:repeat(4,minmax(0,1fr))}
 #gifts button{display:grid;justify-items:center;padding:5px 0;font-size:clamp(11px,2.9vmin,13px);line-height:1.15;min-height:56px}
 #gifts canvas{position:static;width:30px;height:30px}
 .row button{font-size:13px;line-height:1.1;padding:4px}
-.clean #ctl{display:none}#bar{position:absolute;inset:auto 3% 1%;display:none;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;color:#ffd23c;font-size:13px;line-height:1.2}.clean #bar{display:grid}.live #bar{display:none}.live #gifts,.live .t{display:none}.live .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sky{position:fixed;inset:0}.clean #ctl{display:none}#bar{position:absolute;inset:auto 3% 1%;display:none;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;color:#ffd23c;font-size:13px;line-height:1.2}.clean #bar{display:grid}.live #bar{display:none}.live #gifts,.live .t{display:none}.live .row{grid-template-columns:repeat(2,minmax(0,1fr))}
 dialog{border:0;border-radius:18px;padding:18px;width:min(94vw,480px);max-height:92dvh;overflow:auto;color:var(--ink);background:#fff}
 dialog::backdrop{background:#022f40cc}
 h2{font:400 28px/1.05 "Lilita One",Impact,sans-serif;margin:0 0 10px}
@@ -38,11 +38,11 @@ dialog p{font-size:14px;margin:8px 0}label{display:block;margin:6px 0}
 .end{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.end button{flex:1 1 40%}
 #more{color:var(--ink)}
 </style></head><body class="clean">
-<div id="stage"><canvas id="c" aria-label="Insel, um die fünf Länder kämpfen"></canvas>
+<canvas id="sky" aria-hidden="true"></canvas><div id="stage"><canvas id="c" aria-label="Insel, um die fünf Länder kämpfen"></canvas>
 <div id="bar"><span id="stat"></span><button id="more">Testknöpfe</button></div>
 <div id="ctl"><div id="gifts"></div>
 <div class="row"><button id="uni">Warteliste</button><button id="ten" class="t" aria-pressed="false">10 auf einmal</button><button id="sim" class="t" aria-pressed="true">Test-Zuschauer</button><button id="next">Runde beenden</button></div>
-<div class="row"><button id="pause" aria-pressed="false">Uhr anhalten</button><button id="set">Einstellen</button><button id="hide">Knöpfe weg</button></div>
+<div class="row"><button id="pause" aria-pressed="false">Uhr anhalten</button><button id="set">Einstellen</button><button id="full">Vollbild</button><button id="hide">Knöpfe weg</button></div>
 <p id="msg"></p></div></div>
 <dialog id="dlg"><h2>Länder und Geschenke</h2><div id="rows"></div>
 <label>Minuten pro Runde <input id="mins" type="number" min="1" max="30"></label>
@@ -250,9 +250,10 @@ function burst(x,y,i,n){if(calm)n/=5;const c=LAND[S.t[i]?.c||i][2];for(let j=0;j
 const F='"Lilita One",Impact,sans-serif';
 function txt(s,x,y,z,fill='#fff',max=1000,ln=z*.2,al='center'){g.textAlign=al;g.lineJoin='round';g.font=z+'px '+F;const w=g.measureText(s).width;if(w>max){ln*=max/w;z*=max/w;g.font=z+'px '+F}if(ln){g.strokeStyle='#06303f';g.lineWidth=ln;g.strokeText(s,x,y+z*.05);g.strokeText(s,x,y)}g.fillStyle=fill;g.fillText(s,x,y)}
 const short=s=>{s=[...String(s)];return s.length>14?s.slice(0,13).join('')+'…':s.join('')};
-const bg=mk(W,H,x=>{let l=x.createLinearGradient(0,0,0,H);l.addColorStop(0,'#7be3ee');l.addColorStop(.24,'#18bfd2');l.addColorStop(.6,'#0596b4');l.addColorStop(1,'#04587a');x.fillStyle=l;x.fillRect(0,0,W,H);
- x.fillStyle='#ffffff2b';for(let i=0;i<12;i++){x.save();x.translate(540,250);x.rotate(i*TAU/12+.13);x.beginPath();x.moveTo(0,0);x.lineTo(-130,-1500);x.lineTo(130,-1500);x.fill();x.restore()}
- const cl=(a,b,s,o)=>{x.fillStyle='rgba(255,255,255,'+o+')';x.beginPath();for(const[c,d,r]of[[0,0,50],[55,-28,62],[120,-6,54],[170,10,36],[-45,14,34]]){x.moveTo(a+c*s+r*s,b+d*s);x.arc(a+c*s,b+d*s,r*s,0,TAU)}x.fill()};cl(40,130,1.3,.95);cl(880,90,1.2,.95);cl(420,40,.8,.7);cl(-10,520,.8,.55);cl(980,500,.7,.55)});
+const paintSky=(x,x0=0,x1=W)=>{let l=x.createLinearGradient(0,0,0,H);l.addColorStop(0,'#7be3ee');l.addColorStop(.24,'#18bfd2');l.addColorStop(.6,'#0596b4');l.addColorStop(1,'#04587a');x.fillStyle=l;x.fillRect(x0,0,x1-x0,H);
+ x.fillStyle='#ffffff2b';for(let i=0;i<12;i++){x.save();x.translate(540,250);x.rotate(i*TAU/12+.13);x.beginPath();x.moveTo(0,0);x.lineTo(-347,-4000);x.lineTo(347,-4000);x.fill();x.restore()}
+ const cl=(a,b,s,o)=>{x.fillStyle='rgba(255,255,255,'+o+')';x.beginPath();for(const[c,d,r]of[[0,0,50],[55,-28,62],[120,-6,54],[170,10,36],[-45,14,34]]){x.moveTo(a+c*s+r*s,b+d*s);x.arc(a+c*s,b+d*s,r*s,0,TAU)}x.fill()};cl(40,130,1.3,.95);cl(880,90,1.2,.95);cl(420,40,.8,.7);cl(-10,520,.8,.55);cl(980,500,.7,.55);cl(-420,330,1,.75);cl(1400,300,1,.75);cl(-900,120,1.2,.9);cl(1850,140,1.2,.9)};
+const bg=mk(W,H,x=>paintSky(x));
 function crown(x,y,s,t=0){g.save();g.translate(x,y);g.rotate(Math.sin(t*1.8)*.05);g.scale(s,s);g.lineJoin='round';g.beginPath();g.moveTo(-60,36);g.lineTo(-72,-30);g.lineTo(-32,2);g.lineTo(0,-52);g.lineTo(32,2);g.lineTo(72,-30);g.lineTo(60,36);g.closePath();g.strokeStyle='#06303f';g.lineWidth=16;g.stroke();g.fillStyle='#ffd23c';g.fill();g.fillStyle='#f29a00';g.fillRect(-60,20,120,16);for(const[a,b,c]of[[-72,-32,'#ff2f5f'],[0,-54,'#27d0e6'],[72,-32,'#ff2f5f']]){g.beginPath();g.arc(a,b,11,0,TAU);g.fillStyle=c;g.fill();g.lineWidth=5;g.stroke()}g.restore()}
 const BW=630,BX=737;
 function cloth(img,x,y,w,h,amp){const n=60,s=w/n,off=u=>amp*Math.sin(u*9-T*3.4)*(.35+.65*Math.abs(u-.5)*2);
@@ -346,7 +347,13 @@ function cheers(e){const o=calm?1:clamp(e.t*6,0,1),z=clamp((FT[e.k]-e.t)*4,0,1),
  else{txt('Danke, '+short(e.who)+'!',m,-22,64,'#06303f',w,0);g.drawImage(flag(e.c,480,320),-290,12,84,56);txt(P+' '+fuer(e.c),m+50,54,42,'#06303f',w-110,0)}
  g.restore()}
 const imgs={};const pic=i=>photo(S.t[i].img);function photo(u){if(!u)return;const m=imgs[u]??=Object.assign(new Image,{src:u});return m.complete&&m.naturalWidth?m:null}
-function size(){const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.min(1080,Math.round(r.width*d));cv.height=Math.round(cv.width*16/9)}
+function size(){const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.min(1080,Math.round(r.width*d));cv.height=Math.round(cv.width*16/9);
+ /* Himmel und Meer hinter dem Spiel, damit die Seiten auf breiten Bildschirmen nicht abgeschnitten sind */
+ const k=$('sky'),w=innerWidth,h=innerHeight,z=r.width/W;k.width=Math.round(w*d);k.height=Math.round(h*d);k.style.width=w+'px';k.style.height=h+'px';const x=k.getContext('2d');x.setTransform(z*d,0,0,z*d,r.left*d,r.top*d);paintSky(x,-r.left/z,(w-r.left)/z)}
+/* Vollbild blendet auch Uhrzeit und Akku aus */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+async function vollbild(){const e=document.documentElement;try{if(fsEl())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else{await (e.requestFullscreen||e.webkitRequestFullscreen).call(e);document.body.classList.add('clean')}}catch{$('full').textContent='Geht hier nicht'}}
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('full').textContent=fsEl()?'Vollbild aus':'Vollbild';size()});
 let last=0,simT=1,kt=0;const ry={};
 function step(d){T+=d;if((kt+=d)>5){kt=0;keep()}late();shake*=Math.exp(-7*d);tiles.forEach(t=>t.f+=d);
  for(const s of shots)s.t+=d;const done=shots.filter(s=>s.t>=.62);shots=shots.filter(s=>s.t<.62);done.forEach(s=>hit(s));
@@ -416,7 +423,7 @@ $('tu').onclick=()=>testBid(10);$('tr').onclick=()=>testBid(1);$('tg').onclick=(
 $('bon').onchange=()=>{S.bonus=$('bon').checked;save()};
 $('reset').onclick=()=>{const b=$('reset');if(!b.dataset.a){b.dataset.a=1;b.textContent='Wirklich alles löschen?';return}delete b.dataset.a;b.textContent='Alles auf Anfang';S={...copy(DEF),snd:S.snd,music:S.music,vol:S.vol,user:S.user,key:S.key};saveT();G=[];wins={};bank=[];fav.clear();link.clear();round=0;lastTop=qual=news=null;fests=[];newRound();buttons();rowsQ();$('dlg').close()};
 $('more').onclick=()=>document.body.classList.remove('clean');
-$('hide').onclick=()=>document.body.classList.add('clean');
+$('full').onclick=vollbild;$('hide').onclick=()=>document.body.classList.add('clean');
 $('c').onclick=()=>{if(tapFree){tapFree=false;return}document.body.classList.remove('clean')};
 $('set').onclick=()=>{rows();$('mins').value=S.mins;$('bon').checked=S.bonus;$('auto').checked=S.auto;$('user').value=S.user;$('key').value=S.key;$('snd').checked=S.snd;$('mus').checked=S.music;$('vol').value=S.vol;status();$('dlg').showModal()};
 $('ok').onclick=()=>$('dlg').close();$('dlg').onclose=()=>learn=-1;
@@ -426,7 +433,7 @@ $('snd').onchange=()=>{S.snd=$('snd').checked;save()};
 $('con').onclick=()=>{const o=ws;ws=null;try{o?.close()}catch{}why='';connect();status()};
 $('user').onchange=()=>{S.user=$('user').value.trim().replace(/^@/,'');$('user').value=S.user;save()};$('key').onchange=()=>{S.key=$('key').value.trim();save()};$('auto').onchange=()=>{S.auto=$('auto').checked;brk=PAUSE;save()};
 newRound([19,14,16,11,12]);sup[0].set('Jonas',12);sup[1].set('Elif',9);sup[2].set('Giulia',10);sup[3].set('Kuba',6);sup[4].set('Rami',8);[['Léa','fr',24],['Samira','ma',18],['Pablo','es',7]].forEach(([w,c,n])=>G.push({uid:'sim-'+w,who:w,c,coins:n,gift:'Rose',at:++stamp,ms:0}));lastTop='fr';don=new Map([['Jonas',12],['Giulia',10],['Elif',9]]);left=Math.min(left,404);
-buttons();status();size();new ResizeObserver(size).observe($('stage'));
+buttons();status();size();new ResizeObserver(size).observe($('stage'));addEventListener('resize',size);
 document.fonts?.load('40px "Lilita One"').then(()=>{ic={};buttons()});
 if(LOCAL||(CAN&&S.user&&S.key))connect(),status();
 requestAnimationFrame(n=>{last=n;loop(n)});
